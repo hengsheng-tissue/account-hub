@@ -1,0 +1,21 @@
+# Build artifacts
+*.zip
+*.tgz
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+
+# Upload cache
+.uploads/
+.trae-html-share-packages/

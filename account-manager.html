@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>账号资产管家 · 设备 / 账户 / 代理</title>
+<style>
+  :root{
+    --bg:#f5f6fa;
+    --surface:#ffffff;
+    --surface-2:#fafbfd;
+    --ink:#12151c;
+    --muted:#6b7280;
+    --muted-2:#9aa1ad;
+    --line:#e8eaf0;
+    --line-strong:#d9dde6;
+    --accent:#4f46e5;
+    --accent-ink:#3730a3;
+    --accent-soft:#eef0ff;
+    --ok:#0f9d63;
+    --ok-soft:#e8f7ef;
+    --warn:#b45309;
+    --warn-soft:#fff4e5;
+    --danger:#d92d20;
+    --danger-soft:#fdecec;
+    --info:#175cd3;
+    --info-soft:#eaf1ff;
+    --radius:14px;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.04);
+    --shadow-md:0 14px 40px -18px rgba(16,24,40,.25);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  ::selection{background:#dcdfff}
+  a{color:var(--accent);text-decoration:none}
+  .muted{color:var(--muted)}
+  .sub{font-size:11.5px;color:var(--muted-2);margin-top:2px;line-height:1.45}
+  .right{text-align:right}
+
+  /* ---------- 登录 ---------- */
+  .auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(900px 520px at 50% -12%,#e6e8ff 0%,rgba(230,232,255,0) 62%),var(--bg)}
+  .auth-card{width:100%;max-width:404px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 35px 90px -40px rgba(16,24,40,.35)}
+  .auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:24px}
+  .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#4f46e5,#22d3ee);display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.02em;flex:0 0 auto}
+  .auth-name{font-weight:750;font-size:14.5px;letter-spacing:.01em}
+  .auth-tag{font-size:10.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.12em}
+  .auth-card h1{font-size:21px;font-weight:750;letter-spacing:-.02em}
+  .auth-card .lead{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.65}
+  .auth-form{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+  .auth-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:#4b5563}
+  .auth-submit{width:100%;justify-content:center;margin-top:4px;padding:10px 14px}
+  .auth-error{display:none;margin-top:14px;background:var(--danger-soft);color:var(--danger);font-size:12px;font-weight:600;padding:8px 11px;border-radius:8px}
+  .auth-note{font-size:11.5px;color:var(--muted-2);line-height:1.7;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .auth-link{border:0;background:none;color:var(--accent);font-size:12px;font-weight:650;cursor:pointer;margin-top:12px;padding:0}
+
+  /* ---------- 应用骨架 ---------- */
+  .app-shell{display:flex;min-height:100vh}
+  .sidebar{width:232px;flex:0 0 232px;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand-name{font-weight:750;font-size:13.5px;letter-spacing:.01em}
+  .brand-tag{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.12em;margin-top:1px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#4b5563;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:550;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+  .nav button svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+  .nav button:hover{background:#f4f5f9;color:var(--ink)}
+  .nav button.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}
+  .nav button.active svg{opacity:1}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+  .user-card{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:10px}
+  .avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:750;font-size:12px;flex:0 0 auto}
+  .user-name{font-size:12.5px;font-weight:700;line-height:1.2}
+  .user-sub{font-size:10.5px;color:var(--muted-2)}
+  .side-action{width:100%;justify-content:center;font-size:12px;padding:7px 10px}
+  .side-note{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted-2);padding:0 4px}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.14);flex:0 0 auto}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 30px 14px}
+  .page-head h1{font-size:23px;font-weight:750;letter-spacing:-.025em;line-height:1.2}
+  .page-head p{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  #view{padding:4px 30px 56px;max-width:1280px;width:100%;margin:0 auto;animation:fadeUp .22s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- 通用 ---------- */
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;white-space:nowrap}
+  .btn:hover{background:#f7f8fc;border-color:#c8cedb}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 22px -12px rgba(79,70,229,.75)}
+  .btn.primary:hover{background:#4338ca;border-color:#4338ca}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:#f1f2f7;color:var(--ink)}
+  .btn.danger{color:var(--danger);border-color:#f0c9c5;background:#fff}
+  .btn.danger:hover{background:#fff6f5;border-color:#e7a9a3}
+  .btn.sm{padding:5px 9px;font-size:12px;border-radius:7px}
+  .input,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
+  .input:focus,select:focus,textarea:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.13)}
+  textarea.input{resize:vertical;min-height:64px}
+  select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a94a6 50%),linear-gradient(135deg,#8a94a6 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .section{margin-bottom:30px}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .section-head h2{font-size:14px;font-weight:750;letter-spacing:.01em}
+  .section-head .hint{font-size:11.5px;color:var(--muted-2);font-weight:500}
+  .section-head .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .section-note{font-size:12px;color:var(--muted);line-height:1.65;margin:-4px 0 14px;max-width:860px}
+  .empty-row{text-align:center;color:var(--muted);padding:26px 12px;font-size:12.5px}
+  .list-foot{font-size:11.5px;color:var(--muted-2);margin-top:10px}
+
+  /* ---------- 总览 ---------- */
+  .empty-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(180deg,#fbfbff,#fff);border:1px solid #e3e5f4;border-radius:var(--radius);padding:18px 20px;margin-bottom:26px}
+  .empty-banner b{font-size:14px}
+  .empty-banner p{font-size:12px;color:var(--muted);margin-top:3px}
+  .empty-banner .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .asset-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .asset-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;cursor:pointer;text-align:left;transition:.16s}
+  .asset-tile:hover{border-color:#c7ccff;box-shadow:0 12px 26px -20px rgba(79,70,229,.65);transform:translateY(-1px)}
+  .asset-label{font-size:11.5px;font-weight:650;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .asset-sub{display:block;font-size:10.5px;color:var(--muted-2);margin-top:2px}
+  .asset-num{font-size:24px;font-weight:750;letter-spacing:-.03em;line-height:1}
+  .plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+  .plat-tile{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;text-align:left;transition:.16s;position:relative}
+  .plat-tile:hover{border-color:#c7ccff;box-shadow:0 12px 26px -20px rgba(79,70,229,.65);transform:translateY(-1px)}
+  .plat-tile .pmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .plat-tile .pname{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plat-tile .psub{font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plat-tile .pcount{font-size:21px;font-weight:750;letter-spacing:-.03em;line-height:1}
+  .pbadge{width:28px;height:28px;border-radius:8px;color:#fff;font-size:10px;font-weight:750;display:inline-grid;place-items:center;flex:0 0 auto;letter-spacing:-.02em}
+  .status-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .status-tile{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;text-align:left;transition:.16s}
+  .status-tile:hover{border-color:#c7ccff;transform:translateY(-1px)}
+  .status-tile .snum{font-size:20px;font-weight:750;letter-spacing:-.03em;margin-left:auto}
+  .status-tile .slabel{font-size:12px;font-weight:600;color:var(--muted)}
+  .risk-list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .risk-row{display:flex;align-items:flex-start;gap:11px;width:100%;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;text-align:left;transition:background .15s}
+  .risk-row:last-child{border-bottom:none}
+  .risk-row:hover{background:#fafbff}
+  .risk-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+  .risk-dot.high{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.12)}
+  .risk-dot.mid{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.14)}
+  .risk-main{flex:1;min-width:0}
+  .risk-title{display:block;font-size:12.5px;font-weight:650;line-height:1.4}
+  .risk-desc{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .risk-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;flex:0 0 auto;margin-top:2px}
+  .risk-tag.high{background:var(--danger-soft);color:var(--danger)}
+  .risk-tag.mid{background:var(--warn-soft);color:var(--warn)}
+  .risk-ok{display:flex;align-items:center;gap:8px;padding:16px 18px;font-size:12.5px;color:var(--ok);background:var(--surface);border:1px solid var(--line);border-radius:14px}
+
+  /* ---------- 徽标 / 表格 ---------- */
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:650;white-space:nowrap;line-height:1.6}
+  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+  .badge.nodot::before{display:none}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.danger{background:var(--danger-soft);color:var(--danger)}
+  .badge.blue{background:var(--info-soft);color:var(--info)}
+  .badge.gray{background:#f1f3f7;color:#64748b}
+  .badge.purple{background:#f4edff;color:#7e22ce}
+  .badge.src-bought{background:#e8f1ff;color:#1d4ed8}
+  .badge.src-built{background:#f3e8ff;color:#7e22ce}
+  .badge.src-other{background:#f1f3f7;color:#64748b}
+  .table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--shadow-sm)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--surface-2);color:var(--muted-2);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+  td{padding:11px 14px;border-bottom:1px solid #f1f3f7;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:#fafbff}
+  .acct-cell{display:flex;align-items:center;gap:9px;min-width:150px}
+  .acct-meta{min-width:0}
+  .strong{font-weight:650;font-size:13px;line-height:1.35}
+  .text-link{color:var(--accent);cursor:pointer}
+  .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar select{width:auto;min-width:120px;padding-top:8px;padding-bottom:8px;font-size:12.5px}
+  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:9px;background:#fff;padding:0 11px}
+  .search svg{width:15px;height:15px;stroke:var(--muted-2);fill:none;stroke-width:1.8;flex:0 0 auto}
+  .search input{border:0;box-shadow:none;padding:9px 0;font-size:13px;flex:1;min-width:0;background:transparent}
+  .search input:focus{box-shadow:none}
+
+  /* ---------- 设备 ---------- */
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:6px 12px;border-radius:99px;font-size:12px;font-weight:650;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:#c7ccff;color:var(--ink)}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:12px}
+  .device-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:4px;transition:.16s}
+  .device-card:hover{border-color:#dfe3ee;box-shadow:var(--shadow-md)}
+  .dc-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .dc-name{font-size:13.5px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dc-meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .dc-meta b{color:var(--ink);font-weight:600;text-align:right}
+  .dc-divider{height:1px;background:var(--line);margin:8px 0 4px}
+  .dc-acc-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:650;margin-bottom:4px}
+  .dc-acc{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:11.5px}
+  .dc-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+  .dc-empty{font-size:11.5px;color:var(--muted-2);padding:4px 0}
+
+  /* ---------- 代理分组 / 纯净度 ---------- */
+  .px-group{margin-bottom:18px}
+  .px-group-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;padding:0 2px}
+  .px-group-head b{font-size:13px;font-weight:750}
+  .px-group-head span{font-size:11px;color:var(--muted-2)}
+  .px-group-head .px-region-total{margin-left:auto;font-size:11px;color:var(--muted-2)}
+  .purity{display:flex;align-items:center;gap:7px;min-width:100px}
+  .purity-bar{flex:1;height:6px;background:#eef0f5;border-radius:99px;overflow:hidden;min-width:44px}
+  .purity-bar i{display:block;height:100%;border-radius:99px}
+  .purity-bar i.ok{background:#22c55e}
+  .purity-bar i.warn{background:#f59e0b}
+  .purity-bar i.danger{background:#ef4444}
+  .purity span{font-size:11px;font-weight:700;color:var(--muted);min-width:30px;text-align:right}
+  .price{font-size:12.5px;font-weight:650;white-space:nowrap}
+
+  /* ---------- 弹窗 ---------- */
+  .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:60;overflow-y:auto;padding:36px 16px}
+  .modal-mask.show{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--line);border-radius:18px;width:100%;max-width:680px;padding:22px;box-shadow:0 40px 100px -30px rgba(15,23,42,.45);animation:modalIn .18s ease}
+  .modal.modal-sm{max-width:430px}
+  @keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .modal-head h3{font-size:16px;font-weight:750;letter-spacing:-.01em}
+  .modal-x{border:0;background:#f1f2f7;width:30px;height:30px;border-radius:8px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer}
+  .modal-x:hover{background:#e7e9f0;color:var(--ink)}
+  .modal-lead{font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:14px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+  .form-section{margin-top:16px}
+  .form-section:first-of-type{margin-top:0}
+  .form-section h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);font-weight:700;margin-bottom:9px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:11.5px;font-weight:650;color:#4b5563}
+  .field .input,.field select{width:100%}
+  .hint-line{font-size:11.5px;color:var(--muted-2);line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .ip-url{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:6px 0 12px}
+  .ip-url code{font-size:12.5px;color:var(--accent-ink);word-break:break-all}
+
+  /* ---------- Toast ---------- */
+  #toastWrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{background:#111827;color:#fff;font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6);animation:toastIn .2s ease}
+  .toast.bad{background:#b42318}
+  @keyframes toastIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  @media(max-width:1100px){
+    .status-row{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(max-width:900px){
+    .app-shell{flex-direction:column}
+    .sidebar{position:static;width:auto;height:auto;flex:0 0 auto;flex-direction:row;align-items:center;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);gap:6px;overflow-x:auto}
+    .brand{padding:0 8px 0 0}
+    .brand-text{display:none}
+    .nav{flex-direction:row;gap:2px;flex:1;min-width:0}
+    .nav button{white-space:nowrap;padding:8px 10px;font-size:12.5px}
+    .side-foot{display:none}
+    .topbar{padding:16px 16px 10px}
+    #view{padding:2px 16px 40px}
+    .tail-hide{display:none}
+  }
+  @media(max-width:640px){
+    .page-head h1{font-size:20px}
+    .top-actions .hide-sm{display:none}
+    .asset-strip{grid-template-columns:1fr 1fr}
+    .status-row{grid-template-columns:1fr 1fr}
+    .form-grid{grid-template-columns:1fr}
+    .field.full{grid-column:auto}
+    .modal{padding:18px}
+    .plat-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 登录 / 初始化 ============ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="logo">A</div>
+      <div>
+        <div class="auth-name">账号资产管家</div>
+        <div class="auth-tag">Device · Account · Proxy</div>
+      </div>
+    </div>
+
+    <div id="authSetup" style="display:none">
+      <h1>初始化访问密码</h1>
+      <p class="lead">首次使用，请设置本机的登录账号。密码只保存在当前浏览器。</p>
+      <div class="auth-error" id="setupError"></div>
+      <form class="auth-form" onsubmit="App.submitSetup(event)">
+        <label>用户名<input class="input" id="setupUser" value="admin" autocomplete="username" required></label>
+        <label>密码<input class="input" id="setupPass" type="password" placeholder="至少 6 位" autocomplete="new-password" required></label>
+        <label>确认密码<input class="input" id="setupPass2" type="password" autocomplete="new-password" required></label>
+        <button class="btn primary auth-submit" id="setupBtn" type="submit">创建并进入</button>
+      </form>
+    </div>
+
+    <div id="authLogin" style="display:none">
+      <h1>登录工作台</h1>
+      <p class="lead">请输入本机账号密码继续。</p>
+      <div class="auth-error" id="loginError"></div>
+      <form class="auth-form" onsubmit="App.submitLogin(event)">
+        <label>用户名<input class="input" id="loginUser" autocomplete="username" required></label>
+        <label>密码<input class="input" id="loginPass" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary auth-submit" id="loginBtn" type="submit">进入工作台</button>
+      </form>
+      <button class="auth-link" onclick="App.forgotPassword()">忘记密码？</button>
+    </div>
+
+    <p class="auth-note">数据仅保存在当前浏览器，不会上传服务器。前端登录用于阻止他人直接打开查看；如需多人共用或服务器级安全，需要后端支持。</p>
+  </div>
+</div>
+
+<!-- ============ 应用 ============ -->
+<div class="app-shell" id="appShell" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div class="brand-text">
+        <div class="brand-name">账号资产管家</div>
+        <div class="brand-tag">Account Hub</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button data-tab="overview" class="active" onclick="App.go('overview')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>总览</span>
+      </button>
+      <button data-tab="proxies" onclick="App.go('proxies')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+        <span>代理节点</span>
+      </button>
+      <button data-tab="devices" onclick="App.go('devices')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span>设备台账</span>
+      </button>
+      <button data-tab="accounts" onclick="App.go('accounts')">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2M16 4.5a3 3 0 0 1 0 6M18 14.8c1.7.6 2.8 2.4 3.1 5.2"/></svg>
+        <span>账户台账</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="user-card">
+        <div class="avatar" id="userAvatar">A</div>
+        <div style="min-width:0">
+          <div class="user-name" id="userName">admin</div>
+          <div class="user-sub">本机账号</div>
+        </div>
+      </div>
+      <button class="btn ghost side-action" onclick="App.lock()">锁定并退出</button>
+      <div class="side-note"><span class="live-dot"></span>数据仅存本机</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="page-head">
+        <h1 id="pageTitle">总览</h1>
+        <p id="pageSub">先有节点，再有设备，最后绑定账户</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn" onclick="App.openIpTest()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z"/></svg>
+          IP 检测
+        </button>
+        <button class="btn" onclick="App.exportData()">导出</button>
+        <button class="btn" onclick="App.importData()">导入</button>
+        <button class="btn hide-sm" onclick="App.seedDemo()">示例</button>
+        <button class="btn danger hide-sm" onclick="App.clearAll()">清空</button>
+      </div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<!-- 账户弹窗 -->
+<div class="modal-mask" id="accModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="accModalTitle">新增账户</h3><button class="modal-x" onclick="App.closeModal('accModal')">×</button></div>
+    <form id="accForm" onsubmit="App.saveAccount(event)">
+      <div class="form-section">
+        <h4>基本信息</h4>
+        <div class="form-grid">
+          <div class="field"><label>平台 *</label><select id="f_acc_platform"></select></div>
+          <div class="field"><label>账号名 *</label><input class="input" id="f_acc_name" placeholder="如 tt_001" required></div>
+          <div class="field"><label>昵称 / 备注名</label><input class="input" id="f_acc_nick" placeholder="如 欧美美妆号"></div>
+          <div class="field"><label>登录邮箱 / 账号 ID</label><input class="input" id="f_acc_email" placeholder="登录用邮箱或手机号"></div>
+          <div class="field"><label>账户状态 *</label><select id="f_acc_status"></select></div>
+          <div class="field"><label>注册日期</label><input class="input" id="f_acc_regdate" type="date"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>IP 与代理</h4>
+        <div class="form-grid">
+          <div class="field"><label>注册 IP 地域 *</label><input class="input" id="f_acc_regregion" placeholder="如 美国-洛杉矶"></div>
+          <div class="field"><label>注册时使用的代理（按地域分组）</label><select id="f_acc_regproxy" onchange="App.onProxyPick('regproxy')"><option value="">— 无记录 —</option></select></div>
+          <div class="field"><label>当前登录设备</label><select id="f_acc_device"><option value="">— 未登录 —</option></select></div>
+          <div class="field"><label>当前登录代理（按地域分组）</label><select id="f_acc_proxy" onchange="App.onProxyPick('proxy')"><option value="">— 未使用代理 —</option></select></div>
+          <div class="field"><label>当前登录 IP 地域</label><input class="input" id="f_acc_currregion" placeholder="如 美国-洛杉矶"></div>
+          <div class="field"><label>封禁 / 失效日期</label><input class="input" id="f_acc_bandate" type="date"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>备注</h4>
+        <div class="form-grid">
+          <div class="field full"><label>操作备注（养号计划、登录频率、封禁原因等）</label><textarea class="input" id="f_acc_note" placeholder="如：每周发 3 条，先浏览 2 分钟再发"></textarea></div>
+        </div>
+      </div>
+      <p class="hint-line">提示：代理按国家/地区分组，选择后自动带出 IP 地域；建议外网账户的登录代理与注册地保持一致。</p>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="App.closeModal('accModal')">取消</button>
+        <button type="button" class="btn danger" id="accDeleteBtn" style="display:none" onclick="App.deleteAccount()">删除</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 设备弹窗 -->
+<div class="modal-mask" id="devModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="devModalTitle">新增设备</h3><button class="modal-x" onclick="App.closeModal('devModal')">×</button></div>
+    <form id="devForm" onsubmit="App.saveDevice(event)">
+      <div class="form-section">
+        <h4>基本信息</h4>
+        <div class="form-grid">
+          <div class="field"><label>设备类型 *</label><select id="f_dev_type">
+            <option value="laptop-mac">线下电脑 · Macbook</option>
+            <option value="laptop-win">线下电脑 · Windows</option>
+            <option value="iphone">线下 iPhone</option>
+            <option value="android">线下 Android 手机</option>
+            <option value="fingerprint">指纹浏览器</option>
+          </select></div>
+          <div class="field"><label>设备名称 *</label><input class="input" id="f_dev_name" placeholder="如 白iPhone13-无卡" required></div>
+          <div class="field"><label>所属人 *</label><input class="input" id="f_dev_owner" placeholder="如 小王 / 团队A"></div>
+          <div class="field"><label>型号 / 系统</label><input class="input" id="f_dev_model" placeholder="如 iPhone 13 / Redmi Note 12"></div>
+          <div class="field"><label>颜色（手机）</label><input class="input" id="f_dev_color" placeholder="如 白色 / 蓝色"></div>
+          <div class="field"><label>SIM / 插卡（手机）</label><input class="input" id="f_dev_sim" placeholder="如 无卡 / 有卡"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>指纹浏览器信息</h4>
+        <div class="form-grid">
+          <div class="field"><label>窗口数量</label><input class="input" id="f_dev_windows" type="number" min="0" placeholder="0"></div>
+          <div class="field"><label>宿主实体电脑</label><input class="input" id="f_dev_host" placeholder="运行在哪台电脑"></div>
+          <div class="field"><label>注册方账户</label><input class="input" id="f_dev_regacc" placeholder="用什么账户注册的"></div>
+          <div class="field"><label>常用代理节点</label><select id="f_dev_proxy" onchange="App.onProxyPick('devproxy')"><option value="">— 无 —</option></select></div>
+          <div class="field"><label>IP 地域</label><input class="input" id="f_dev_ipregion" placeholder="如 美国-洛杉矶"></div>
+          <div class="field"><label>备注</label><input class="input" id="f_dev_note" placeholder="可选"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="App.closeModal('devModal')">取消</button>
+        <button type="button" class="btn danger" id="devDeleteBtn" style="display:none" onclick="App.deleteDevice()">删除</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 代理弹窗 -->
+<div class="modal-mask" id="pxModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="pxModalTitle">新增代理</h3><button class="modal-x" onclick="App.closeModal('pxModal')">×</button></div>
+    <form id="pxForm" onsubmit="App.saveProxy(event)">
+      <div class="form-section">
+        <h4>基本信息</h4>
+        <div class="form-grid">
+          <div class="field"><label>代理名称 *</label><input class="input" id="f_px_name" placeholder="如 美西住宅-01" required></div>
+          <div class="field"><label>类型</label><select id="f_px_type">
+            <option value="residential">住宅代理</option>
+            <option value="datacenter">机房代理</option>
+            <option value="mobile">移动代理</option>
+          </select></div>
+          <div class="field"><label>IP 地域 *</label><input class="input" id="f_px_region" placeholder="如 美国-洛杉矶 / 新加坡"></div>
+          <div class="field"><label>协议</label><input class="input" id="f_px_proto" placeholder="HTTP / SOCKS5 / 未知"></div>
+          <div class="field full"><label>主机:端口</label><input class="input" id="f_px_addr" placeholder="如 202.156.27.119:8080"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>来源与成本</h4>
+        <div class="form-grid">
+          <div class="field"><label>来源类型</label><select id="f_px_source_type">
+            <option value="bought">购买</option>
+            <option value="built">自己搭建</option>
+            <option value="other">其他 / 赠送</option>
+          </select></div>
+          <div class="field"><label>来源渠道</label><input class="input" id="f_px_channel" placeholder="网址，或 微信-xxx"></div>
+          <div class="field"><label>价格</label><input class="input" id="f_px_price" type="number" min="0" step="0.01" placeholder="如 120"></div>
+          <div class="field"><label>计费周期</label><select id="f_px_unit">
+            <option value="month">元 / 月</option>
+            <option value="year">元 / 年</option>
+          </select></div>
+          <div class="field"><label>纯净度 %（手动回填，非自动检测）</label><input class="input" id="f_px_purity" type="number" min="0" max="100" placeholder="检测后手动填写 0 - 100"></div>
+          <div class="field"><label>纯度检测日期</label><input class="input" id="f_px_puritydate" type="date"></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h4>备注</h4>
+        <div class="form-grid">
+          <div class="field full"><label>备注</label><input class="input" id="f_px_note" placeholder="供应商、绑定用途等"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="App.closeModal('pxModal')">取消</button>
+        <button type="button" class="btn danger" id="pxDeleteBtn" style="display:none" onclick="App.deleteProxy()">删除</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- IP 检测弹窗 -->
+<div class="modal-mask" id="ipModal">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3>IP 检测</h3><button class="modal-x" onclick="App.closeModal('ipModal')">×</button></div>
+    <p class="modal-lead" id="ipLead">在配置了目标代理的浏览器窗口中打开检测页，核对出口 IP 与代理地域是否一致。</p>
+    <div class="ip-url">
+      <code>https://ip.net.coffee/ip/</code>
+      <button class="btn sm" onclick="App.copyIp()">复制</button>
+    </div>
+    <p class="section-note" style="margin:0">检测页不允许被嵌入，会在新标签页打开。</p>
+    <div class="modal-foot">
+      <button class="btn" onclick="App.closeModal('ipModal')">关闭</button>
+      <button class="btn primary" onclick="App.openIpSite()">打开检测页面</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="App.handleImport(event)">
+<div id="toastWrap"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 常量 ================= */
+const DB_KEY = 'fx_acc_mgr_v1';
+const AUTH_KEY = 'fx_acc_mgr_auth_v2';
+const SESSION_KEY = 'fx_acc_mgr_session_v2';
+const IP_URL = 'https://ip.net.coffee/ip/';
+
+const PLATFORMS = [
+  {name:'Facebook', short:'f', color:'#1877f2'},
+  {name:'TikTok', short:'TT', color:'#111827'},
+  {name:'Instagram', short:'IG', color:'#e1306c'},
+  {name:'YouTube', short:'YT', color:'#ff0000'},
+  {name:'LinkedIn', short:'in', color:'#0a66c2'},
+  {name:'X (Twitter)', short:'X', color:'#111827'},
+  {name:'Pinterest', short:'P', color:'#e60023'},
+  {name:'WhatsApp Business', short:'WA', color:'#25d366'},
+  {name:'Gmail', short:'G', color:'#ea4335'},
+  {name:'谷歌账户 (Google)', short:'G', color:'#4285f4'},
+  {name:'Outlook', short:'O', color:'#0078d4'},
+  {name:'Yahoo', short:'Y', color:'#6001d2'},
+  {name:'Telegram', short:'TG', color:'#229ed9'},
+  {name:'Discord', short:'D', color:'#5865f2'},
+  {name:'微信', short:'微', color:'#07c160'},
+  {name:'抖音', short:'抖', color:'#111827'},
+  {name:'淘宝 / 速卖通', short:'淘', color:'#ff5000'},
+  {name:'Amazon', short:'A', color:'#ff9900'},
+  {name:'eBay', short:'e', color:'#e53238'},
+  {name:'Shopee', short:'S', color:'#ee4d2d'},
+  {name:'Lazada', short:'L', color:'#f57224'},
+  {name:'其他', short:'?', color:'#64748b'}
+];
+const PLATFORM_NAMES = PLATFORMS.map(p => p.name);
+
+const STATUSES = [
+  {v:'alive', label:'存活', cls:'ok'},
+  {v:'warming', label:'养号中', cls:'warn'},
+  {v:'limited', label:'限流 / 受限', cls:'purple'},
+  {v:'spare', label:'备选未启用', cls:'gray'},
+  {v:'banned', label:'已封禁', cls:'danger'}
+];
+
+const TAB_META = {
+  overview:{title:'总览', sub:'先有节点，再有设备，最后绑定账户'},
+  proxies:{title:'代理节点', sub:'管理出口 IP 与代理地域'},
+  devices:{title:'设备台账', sub:'线下电脑、iPhone 与指纹浏览器'},
+  accounts:{title:'账户台账', sub:'平台账户、登录设备与风险状态'}
+};
+
+const DEVICE_LABEL = {'laptop-mac':'Macbook','laptop-win':'Windows','iphone':'iPhone','android':'安卓','fingerprint':'指纹浏览器'};
+const PROXY_TYPE = {residential:'住宅', datacenter:'机房', mobile:'移动'};
+
+/* ================= 状态 ================= */
+let db = {devices:[], accounts:[], proxies:[]};
+let auth = null;
+let appBooted = false;
+let editId = null;
+let editType = null;
+let currentRisks = [];
+const ui = {
+  tab:'overview',
+  acc:{q:'', status:'', platform:'', device:''},
+  dev:{type:''}
+};
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(v){
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function today(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function statusObj(v){ return STATUSES.find(s => s.v === v) || STATUSES[0]; }
+function platMeta(name){
+  return PLATFORMS.find(p => p.name === name) || {short:(name||'?').slice(0,2), color:'#64748b'};
+}
+function devName(id){ const d = db.devices.find(x => x.id === id); return d ? d.name : ''; }
+function pxName(id){ const p = db.proxies.find(x => x.id === id); return p ? p.name : ''; }
+function platformOptions(sel){
+  return PLATFORM_NAMES.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+function statusOptions(sel){
+  return STATUSES.map(s => `<option value="${s.v}" ${s.v === sel ? 'selected' : ''}>${s.label}</option>`).join('');
+}
+function devOptions(sel){
+  const groups = [['laptop','电脑'],['iphone','iPhone'],['android','安卓'],['fingerprint','指纹窗口']];
+  return groups.map(([g, label]) => {
+    const items = db.devices.filter(d => g === 'laptop' ? (d.type === 'laptop-mac' || d.type === 'laptop-win') : d.type === g);
+    if(!items.length) return '';
+    return `<optgroup label="${label}">` + items.map(d =>
+      `<option value="${d.id}" ${d.id === sel ? 'selected' : ''}>${esc(d.name)}${d.owner ? '（'+esc(d.owner)+'）' : ''}</option>`
+    ).join('') + `</optgroup>`;
+  }).join('');
+}
+function regionKey(region){
+  if(!region) return '';
+  return String(region).split(/[-\s/·,，]/)[0].trim();
+}
+function pxOptions(sel){
+  const groups = {};
+  db.proxies.forEach(p => {
+    const k = regionKey(p.region) || '未填写地域';
+    (groups[k] = groups[k] || []).push(p);
+  });
+  return Object.keys(groups).sort((a,b) => a.localeCompare(b,'zh')).map(k =>
+    `<optgroup label="${esc(k)}">` + groups[k].map(p => {
+      const label = p.name + ((p.purity !== '' && p.purity != null) ? ' · 纯净度 ' + p.purity + '%' : '');
+      return `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(label)}</option>`;
+    }).join('') + `</optgroup>`
+  ).join('');
+}
+function toast(msg, type){
+  const wrap = $('toastWrap');
+  if(!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'bad' ? ' bad' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .25s, transform .25s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    setTimeout(() => el.remove(), 260);
+  }, 2300);
+}
+function download(name, content, mime){
+  const blob = new Blob([content], {type: mime || 'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function csvCell(v){
+  const s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+
+/* ================= 数据 ================= */
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw) return {devices:[], accounts:[], proxies:[]};
+    const d = JSON.parse(raw);
+    return {
+      devices: Array.isArray(d.devices) ? d.devices : [],
+      accounts: Array.isArray(d.accounts) ? d.accounts : [],
+      proxies: Array.isArray(d.proxies) ? d.proxies : []
+    };
+  }catch(e){ return {devices:[], accounts:[], proxies:[]}; }
+}
+function saveDB(){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  catch(e){ toast('保存失败：浏览器存储空间不足', 'bad'); }
+}
+
+/* ================= 登录 ================= */
+function readAuth(){
+  try{ return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); }catch(e){ return null; }
+}
+function randomSalt(){
+  try{
+    const a = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.from(a).map(b => b.toString(16).padStart(2,'0')).join('');
+  }catch(e){
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+}
+async function hashPassword(password, salt){
+  const raw = salt + ':' + password;
+  if(window.crypto && window.crypto.subtle && window.TextEncoder){
+    try{
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }catch(e){ /* fallback */ }
+  }
+  let h = 2166136261;
+  for(let i = 0; i < raw.length; i++){
+    h ^= raw.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'fnv' + (h >>> 0).toString(16);
+}
+function authError(which, msg){
+  const el = $(which === 'setup' ? 'setupError' : 'loginError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function showSetup(){
+  $('authLogin').style.display = 'none';
+  $('authSetup').style.display = 'block';
+}
+function showLogin(){
+  $('authSetup').style.display = 'none';
+  $('authLogin').style.display = 'block';
+  $('loginUser').value = auth ? auth.username : '';
+  setTimeout(() => { const p = $('loginPass'); if(p) p.focus(); }, 40);
+}
+function showApp(){
+  $('authScreen').style.display = 'none';
+  $('appShell').style.display = 'flex';
+  if(auth){
+    $('userName').textContent = auth.username || 'admin';
+    $('userAvatar').textContent = (auth.username || 'A').trim().slice(0,1).toUpperCase();
+  }
+  if(!appBooted){ appBooted = true; switchTab('overview'); }
+}
+async function submitSetup(e){
+  e.preventDefault();
+  const btn = $('setupBtn');
+  const username = $('setupUser').value.trim();
+  const pass = $('setupPass').value;
+  const pass2 = $('setupPass2').value;
+  if(!username) return authError('setup','请填写用户名');
+  if(pass.length < 6) return authError('setup','密码至少 6 位');
+  if(pass !== pass2) return authError('setup','两次输入的密码不一致');
+  btn.disabled = true; btn.textContent = '正在创建…';
+  try{
+    const salt = randomSalt();
+    const hash = await hashPassword(pass, salt);
+    auth = {username, salt, hash, createdAt:new Date().toISOString()};
+    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    sessionStorage.setItem(SESSION_KEY, '1');
+    showApp();
+  }finally{
+    btn.disabled = false; btn.textContent = '创建并进入';
+  }
+}
+async function submitLogin(e){
+  e.preventDefault();
+  const btn = $('loginBtn');
+  const username = $('loginUser').value.trim();
+  const pass = $('loginPass').value;
+  if(!auth) return showSetup();
+  btn.disabled = true; btn.textContent = '正在验证…';
+  try{
+    const hash = await hashPassword(pass, auth.salt);
+    if(username !== auth.username || hash !== auth.hash){
+      authError('login','用户名或密码不正确');
+      return;
+    }
+    sessionStorage.setItem(SESSION_KEY, '1');
+    showApp();
+  }finally{
+    btn.disabled = false; btn.textContent = '进入工作台';
+  }
+}
+function forgotPassword(){
+  if(!confirm('忘记密码将清除本机登录密码（台账数据保留），下次打开需要重新设置密码。继续？')) return;
+  localStorage.removeItem(AUTH_KEY);
+  auth = null;
+  sessionStorage.removeItem(SESSION_KEY);
+  $('setupError').style.display = 'none';
+  showSetup();
+}
+function lock(){
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+/* ================= 路由 ================= */
+function switchTab(tab){
+  ui.tab = tab;
+  document.querySelectorAll('.nav [data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  const meta = TAB_META[tab];
+  if(meta && $('pageTitle')){
+    $('pageTitle').textContent = meta.title;
+    $('pageSub').textContent = meta.sub;
+  }
+  if(tab === 'overview') renderOverview();
+  else if(tab === 'proxies') renderProxies();
+  else if(tab === 'devices') renderDevices();
+  else if(tab === 'accounts') renderAccounts();
+  window.scrollTo({top:0, behavior:'auto'});
+}
+function go(tab){ switchTab(tab); }
+function gotoAccounts(opts){
+  opts = opts || {};
+  ui.acc.q = opts.q || '';
+  ui.acc.platform = opts.platform || '';
+  ui.acc.status = opts.status || '';
+  ui.acc.device = opts.device || '';
+  switchTab('accounts');
+}
+function gotoDevices(type){
+  ui.dev.type = type || '';
+  switchTab('devices');
+}
+function gotoPlatform(el){ gotoAccounts({platform: el.dataset.platform}); }
+function gotoDeviceAccounts(el){ gotoAccounts({device: el.dataset.device}); }
+function openRisk(i){
+  const r = currentRisks[i];
+  if(!r) return;
+  if(r.accountId) openAccount(r.accountId);
+  else if(r.nav) gotoAccounts(r.nav);
+}
+
+/* ================= 风险 ================= */
+function sameRegion(a, b){
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '');
+  const x = norm(a), y = norm(b);
+  if(!x || !y) return true;
+  return x === y || x.includes(y) || y.includes(x);
+}
+function accountRisk(a){
+  if(a.status === 'banned') return null;
+  if(a.regRegion && a.currRegion && !sameRegion(a.regRegion, a.currRegion)){
+    return {lv:'high', label:'地域不一致'};
+  }
+  const p = db.proxies.find(x => x.id === a.proxyId);
+  if(p && a.status !== 'spare' && a.status !== 'banned' && a.regRegion && p.region && !sameRegion(a.regRegion, p.region)){
+    return {lv:'high', label:'代理地域不一致'};
+  }
+  return null;
+}
+function detectRisks(){
+  const out = [];
+  const active = db.accounts.filter(a => a.status !== 'banned');
+  active.forEach(a => {
+    if(a.regRegion && a.currRegion && !sameRegion(a.regRegion, a.currRegion)){
+      out.push({lv:'high', title:`${a.platform} · ${a.name} 登录地域与注册地不一致`,
+        detail:`注册 ${a.regRegion} ｜ 当前 ${a.currRegion}`, accountId:a.id});
+    }
+  });
+  const byDevice = {};
+  active.forEach(a => {
+    if(!a.deviceId) return;
+    const k = a.deviceId + '|' + a.platform;
+    (byDevice[k] = byDevice[k] || []).push(a);
+  });
+  Object.keys(byDevice).forEach(k => {
+    const list = byDevice[k];
+    if(list.length > 1){
+      const a = list[0];
+      out.push({lv:'mid', title:`设备「${devName(a.deviceId)}」登录 ${a.platform} 账户 ${list.length} 个`,
+        detail:'同一设备/指纹环境登录多个同平台账户，容易关联。', nav:{platform:a.platform, device:a.deviceId}});
+    }
+  });
+  const byProxy = {};
+  active.forEach(a => {
+    if(!a.proxyId) return;
+    const k = a.proxyId + '|' + a.platform;
+    (byProxy[k] = byProxy[k] || []).push(a);
+  });
+  Object.keys(byProxy).forEach(k => {
+    const list = byProxy[k];
+    if(list.length > 1){
+      const a = list[0];
+      out.push({lv:'mid', title:`代理「${pxName(a.proxyId)}」下登录 ${a.platform} 账户 ${list.length} 个`,
+        detail:'同一出口 IP 承载多个同平台账户，存在 IP 关联风险。', nav:{platform:a.platform}});
+    }
+  });
+  ['Facebook','TikTok','Instagram','LinkedIn','WhatsApp Business','YouTube'].forEach(pf => {
+    active.filter(a => a.platform === pf && !a.regRegion).slice(0,3).forEach(a => {
+      out.push({lv:'mid', title:`${pf} · ${a.name} 未记录注册 IP 地域`,
+        detail:'补全注册地域后才能做一致性比对。', accountId:a.id});
+    });
+  });
+  return out.slice(0,14);
+}
+
+/* ================= 总览 ================= */
+function renderOverview(){
+  currentRisks = detectRisks();
+  const accounts = db.accounts;
+  const groups = {};
+  accounts.forEach(a => { (groups[a.platform] = groups[a.platform] || []).push(a); });
+  const platformList = Object.keys(groups).sort((a,b) => groups[b].length - groups[a].length);
+
+  const counts = {};
+  STATUSES.forEach(s => counts[s.v] = 0);
+  accounts.forEach(a => { if(counts[a.status] != null) counts[a.status]++; });
+
+  const laptops = db.devices.filter(d => d.type === 'laptop-mac' || d.type === 'laptop-win').length;
+  const iphones = db.devices.filter(d => d.type === 'iphone').length;
+  const androids = db.devices.filter(d => d.type === 'android').length;
+  const fingerprints = db.devices.filter(d => d.type === 'fingerprint').length;
+  const proxyOk = db.proxies.filter(p => p.status !== 'broken').length;
+  const high = currentRisks.filter(r => r.lv === 'high').length;
+  const isEmpty = !accounts.length && !db.devices.length && !db.proxies.length;
+
+  const assetTiles = [
+    {label:'代理节点', num:db.proxies.length, sub:`可用 ${proxyOk} · 失效 ${db.proxies.length - proxyOk}`, action:`App.go('proxies')`},
+    {label:'线下电脑', num:laptops, sub:`Mac ${db.devices.filter(d=>d.type==='laptop-mac').length} · Win ${db.devices.filter(d=>d.type==='laptop-win').length}`, action:`App.gotoDevices('laptop')`},
+    {label:'线下 iPhone', num:iphones, sub:'含无卡 / 有卡设备', action:`App.gotoDevices('iphone')`},
+    {label:'线下安卓', num:androids, sub:'工作微信常用设备', action:`App.gotoDevices('android')`},
+    {label:'指纹浏览器', num:fingerprints, sub:`登记窗口 ${db.devices.filter(d=>d.type==='fingerprint').reduce((n,d)=>n+(+d.windows||0),0)} 个`, action:`App.gotoDevices('fingerprint')`}
+  ];
+
+  const recent = accounts.slice().sort((a,b) => String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,6);
+
+  $('view').innerHTML = `
+    ${isEmpty ? `
+    <div class="empty-banner">
+      <div><b>从节点开始搭建台账</b><p>按「代理节点 → 设备 → 账户」的顺序录入，风险检测会自动生效。</p></div>
+      <div class="actions">
+        <button class="btn primary" onclick="App.go('proxies')">先添加代理节点</button>
+        <button class="btn" onclick="App.seedDemo()">载入示例数据</button>
+      </div>
+    </div>` : ''}
+
+    <section class="section">
+      <div class="section-head">
+        <h2>资产</h2>
+        <span class="hint">点击进入对应目录</span>
+      </div>
+      <div class="asset-strip">
+        ${assetTiles.map(t => `
+          <button class="asset-tile" onclick="${t.action}">
+            <span><span class="asset-label">${t.label}</span><span class="asset-sub">${t.sub}</span></span>
+            <span class="asset-num">${t.num}</span>
+          </button>`).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>平台账户</h2>
+        <span class="hint">按 App 分别统计，点击查看该平台账户</span>
+      </div>
+      ${platformList.length ? `<div class="plat-grid">
+        ${platformList.map(name => {
+          const list = groups[name], meta = platMeta(name);
+          const alive = list.filter(a => a.status === 'alive').length;
+          const banned = list.filter(a => a.status === 'banned').length;
+          return `<button class="plat-tile" data-platform="${esc(name)}" onclick="App.gotoPlatform(this)">
+            <span class="pbadge" style="background:${meta.color}">${esc(meta.short)}</span>
+            <span class="pmeta"><span class="pname">${esc(name)}</span><span class="psub">存活 ${alive} · 封禁 ${banned}</span></span>
+            <span class="pcount">${list.length}</span>
+          </button>`;
+        }).join('')}
+      </div>` : `<div class="table-wrap"><div class="empty-row">还没有账户，添加后这里会按平台分别统计</div></div>`}
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>账户状态</h2>
+        <span class="hint">点击筛选对应状态</span>
+      </div>
+      <div class="status-row">
+        ${STATUSES.map(s => `
+          <button class="status-tile" onclick="App.gotoAccounts({status:'${s.v}'})">
+            <span class="badge ${s.cls} nodot">${s.label}</span>
+            <span class="snum">${counts[s.v]}</span>
+          </button>`).join('')}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>风险与待办</h2>
+        <span class="hint">${currentRisks.length ? high + ' 项高危 · ' + (currentRisks.length - high) + ' 项注意' : '全部正常'}</span>
+      </div>
+      ${currentRisks.length ? `<div class="risk-list">
+        ${currentRisks.map((r,i) => `
+          <button class="risk-row" onclick="App.openRisk(${i})">
+            <span class="risk-dot ${r.lv}"></span>
+            <span class="risk-main"><span class="risk-title">${esc(r.title)}</span><span class="risk-desc">${esc(r.detail)}</span></span>
+            <span class="risk-tag ${r.lv}">${r.lv === 'high' ? '高危' : '注意'}</span>
+          </button>`).join('')}
+      </div>` : `<div class="risk-ok">✓ 暂无风险预警，注册 IP 与登录地域保持一致</div>`}
+    </section>
+
+    ${recent.length ? `
+    <section class="section">
+      <div class="section-head"><h2>最近更新</h2><span class="hint">点击编辑</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>账户</th><th>平台</th><th>状态</th><th>当前设备</th><th>登录地域</th><th>更新时间</th></tr></thead>
+          <tbody>
+            ${recent.map(a => {
+              const st = statusObj(a.status), meta = platMeta(a.platform);
+              return `<tr style="cursor:pointer" onclick="App.openAccount('${a.id}')">
+                <td><div class="acct-cell"><span class="pbadge" style="background:${meta.color}">${esc(meta.short)}</span><div class="acct-meta"><div class="strong">${esc(a.name)}</div><div class="sub">${esc(a.nick || a.email || '—')}</div></div></div></td>
+                <td>${esc(a.platform)}</td>
+                <td><span class="badge ${st.cls}">${st.label}</span></td>
+                <td>${esc(devName(a.deviceId) || '—')}</td>
+                <td>${esc(a.currRegion || '—')}</td>
+                <td class="muted">${a.updated ? String(a.updated).slice(0,10) : '—'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>` : ''}
+  `;
+}
+
+/* ================= 账户 ================= */
+function renderAccounts(){
+  const plats = Array.from(new Set(db.accounts.map(a => a.platform)))
+    .sort((a,b) => String(a).localeCompare(String(b),'zh'));
+  $('view').innerHTML = `
+    <section class="section">
+      <div class="section-head">
+        <h2>账户台账</h2>
+        <button class="btn primary" onclick="App.openAccount()">+ 新增账户</button>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+          <input id="accSearch" placeholder="搜索账号、昵称、邮箱、备注…" value="${esc(ui.acc.q)}" oninput="App.setAccQ(this.value)">
+        </div>
+        <select onchange="App.setAccFilter('status',this.value)">
+          <option value="">全部状态</option>
+          ${STATUSES.map(s => `<option value="${s.v}" ${ui.acc.status === s.v ? 'selected' : ''}>${s.label}</option>`).join('')}
+        </select>
+        <select onchange="App.setAccFilter('platform',this.value)">
+          <option value="">全部平台</option>
+          ${plats.map(p => `<option value="${esc(p)}" ${ui.acc.platform === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+        </select>
+        <select onchange="App.setAccFilter('device',this.value)">
+          <option value="">全部设备</option>
+          ${db.devices.map(d => `<option value="${d.id}" ${ui.acc.device === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+        </select>
+        <button class="btn ghost" onclick="App.resetAccFilters()">重置</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>账户</th><th>平台</th><th>状态</th><th>注册地域</th>
+            <th>当前设备</th><th>当前代理</th><th>登录地域</th><th>风险</th>
+            <th style="text-align:right">操作</th>
+          </tr></thead>
+          <tbody id="accBody"></tbody>
+        </table>
+      </div>
+      <div class="list-foot" id="accCount"></div>
+    </section>`;
+  renderAccRows();
+}
+function filteredAccounts(){
+  const q = ui.acc.q.trim().toLowerCase();
+  return db.accounts.filter(a => {
+    if(ui.acc.status && a.status !== ui.acc.status) return false;
+    if(ui.acc.platform && a.platform !== ui.acc.platform) return false;
+    if(ui.acc.device && a.deviceId !== ui.acc.device) return false;
+    if(!q) return true;
+    const blob = [a.platform,a.name,a.nick,a.email,a.owner,a.purpose,a.note,a.regRegion,a.currRegion,
+      devName(a.deviceId), pxName(a.proxyId), pxName(a.regProxyId)].join(' ').toLowerCase();
+    return blob.includes(q);
+  }).sort((a,b) => String(b.updated||'').localeCompare(String(a.updated||'')));
+}
+function renderAccRows(){
+  const body = $('accBody');
+  if(!body) return;
+  const list = filteredAccounts();
+  body.innerHTML = list.length ? list.map(a => {
+    const st = statusObj(a.status), meta = platMeta(a.platform);
+    const risk = accountRisk(a);
+    const inDevice = devName(a.deviceId);
+    const proxy = pxName(a.proxyId);
+    let riskCell;
+    if(a.status === 'banned') riskCell = '<span class="muted">—</span>';
+    else if(risk) riskCell = `<span class="badge danger">${risk.label}</span>`;
+    else if(a.regRegion && a.currRegion) riskCell = '<span class="badge ok">一致</span>';
+    else riskCell = '<span class="muted">待补全</span>';
+    return `<tr>
+      <td><div class="acct-cell"><span class="pbadge" style="background:${meta.color}">${esc(meta.short)}</span>
+        <div class="acct-meta"><div class="strong">${esc(a.name)}</div><div class="sub">${esc(a.nick || a.email || '—')}</div></div></div></td>
+      <td>${esc(a.platform)}</td>
+      <td><span class="badge ${st.cls}">${st.label}</span>${a.banDate ? `<div class="sub">${esc(a.banDate)}</div>` : ''}</td>
+      <td>${esc(a.regRegion || '—')}</td>
+      <td>${esc(inDevice || '—')}</td>
+      <td>${esc(proxy || '—')}</td>
+      <td>${esc(a.currRegion || '—')}</td>
+      <td>${riskCell}</td>
+      <td class="right">
+        <button class="btn sm" onclick="App.openAccount('${a.id}')">编辑</button>
+        ${a.status !== 'banned' ? `<button class="btn sm danger" onclick="App.markBanned('${a.id}')">标记封禁</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9"><div class="empty-row">${db.accounts.length ? '没有符合筛选条件的账户' : '还没有账户，点击右上角「+ 新增账户」'}</div></td></tr>`;
+  $('accCount').textContent = `共 ${list.length} 个账户 · 存活 ${list.filter(a=>a.status==='alive').length} · 封禁 ${list.filter(a=>a.status==='banned').length}`;
+}
+function setAccQ(v){ ui.acc.q = v; renderAccRows(); }
+function setAccFilter(k, v){ ui.acc[k] = v; renderAccRows(); }
+function resetAccFilters(){
+  ui.acc = {q:'', status:'', platform:'', device:''};
+  renderAccounts();
+}
+function fillProxySelect(id, sel){
+  const el = $(id);
+  if(!el) return;
+  el.innerHTML = '<option value="">— 无 —</option>' + pxOptions(sel);
+  el.value = sel || '';
+}
+function onProxyPick(which){
+  const map = {
+    regproxy:['f_acc_regproxy','f_acc_regregion'],
+    proxy:['f_acc_proxy','f_acc_currregion'],
+    devproxy:['f_dev_proxy','f_dev_ipregion']
+  };
+  const pair = map[which];
+  if(!pair) return;
+  const p = db.proxies.find(x => x.id === $(pair[0]).value);
+  if(p && p.region) $(pair[1]).value = p.region;
+}
+function openAccount(id){
+  editType = 'account';
+  editId = id || null;
+  const a = id ? db.accounts.find(x => x.id === id) : null;
+  $('accModalTitle').textContent = a ? '编辑账户 · ' + a.name : '新增账户';
+  $('accDeleteBtn').style.display = a ? '' : 'none';
+  $('f_acc_platform').innerHTML = platformOptions(a ? a.platform : 'Facebook');
+  $('f_acc_status').innerHTML = statusOptions(a ? a.status : 'alive');
+  fillProxySelect('f_acc_regproxy', a ? a.regProxyId : '');
+  $('f_acc_device').innerHTML = '<option value="">— 未登录 —</option>' + devOptions(a ? a.deviceId : '');
+  $('f_acc_device').value = a ? (a.deviceId || '') : '';
+  fillProxySelect('f_acc_proxy', a ? a.proxyId : '');
+  const vals = {
+    f_acc_name: a ? a.name : '', f_acc_nick: a ? a.nick : '', f_acc_email: a ? a.email : '',
+    f_acc_regdate: a ? a.regDate : '', f_acc_regregion: a ? a.regRegion : '',
+    f_acc_currregion: a ? a.currRegion : '', f_acc_bandate: a ? a.banDate : '', f_acc_note: a ? a.note : ''
+  };
+  Object.keys(vals).forEach(k => { $(k).value = vals[k] || ''; });
+  $('accModal').classList.add('show');
+}
+function saveAccount(e){
+  e.preventDefault();
+  const g = id => $(id).value.trim();
+  const name = g('f_acc_name');
+  if(!name){ toast('请填写账号名', 'bad'); return; }
+  const platform = $('f_acc_platform').value;
+  const dup = db.accounts.find(a => a.id !== editId && a.platform === platform && String(a.name).toLowerCase() === name.toLowerCase());
+  if(dup){ toast('该平台下已存在同名账号，请检查', 'bad'); return; }
+  const data = {
+    platform, name,
+    nick: g('f_acc_nick'), email: g('f_acc_email'),
+    status: $('f_acc_status').value,
+    regDate: g('f_acc_regdate'), regRegion: g('f_acc_regregion'),
+    regProxyId: $('f_acc_regproxy').value,
+    deviceId: $('f_acc_device').value,
+    proxyId: $('f_acc_proxy').value,
+    currRegion: g('f_acc_currregion'),
+    banDate: g('f_acc_bandate'), note: g('f_acc_note'),
+    updated: new Date().toISOString()
+  };
+  if(editId){
+    const i = db.accounts.findIndex(a => a.id === editId);
+    if(i >= 0) db.accounts[i] = Object.assign({}, db.accounts[i], data, {id:editId});
+  }else{
+    data.id = uid();
+    data.created = data.updated;
+    db.accounts.push(data);
+  }
+  saveDB(); closeModal('accModal'); refreshAll(); toast(editId ? '账户已更新' : '账户已新增');
+}
+function deleteAccount(){
+  if(!editId) return;
+  if(!confirm('确认删除该账户记录？')) return;
+  db.accounts = db.accounts.filter(a => a.id !== editId);
+  saveDB(); closeModal('accModal'); refreshAll(); toast('账户已删除');
+}
+function markBanned(id){
+  if(!confirm('标记该账户为「已封禁」？')) return;
+  const a = db.accounts.find(x => x.id === id);
+  if(a){
+    a.status = 'banned';
+    a.banDate = a.banDate || today();
+    a.updated = new Date().toISOString();
+  }
+  saveDB(); refreshAll(); toast('已标记封禁');
+}
+
+/* ================= 设备 ================= */
+function renderDevices(){
+  const chips = [['','全部'],['laptop','电脑'],['iphone','iPhone'],['android','安卓'],['fingerprint','指纹浏览器']];
+  $('view').innerHTML = `
+    <section class="section">
+      <div class="section-head">
+        <h2>设备台账</h2>
+        <button class="btn primary" onclick="App.openDevice()">+ 新增设备</button>
+      </div>
+      <p class="section-note">先维护设备，再把账户绑定到具体设备。指纹浏览器建议一个窗口对应一个账户，并绑定固定代理。</p>
+      <div class="chips">
+        ${chips.map(([v,l]) => `<button class="chip ${ui.dev.type === v ? 'active' : ''}" onclick="App.setDevType('${v}')">${l}</button>`).join('')}
+      </div>
+      <div class="device-grid" id="devGrid"></div>
+    </section>`;
+  renderDevGrid();
+}
+function setDevType(v){ ui.dev.type = v; renderDevices(); }
+function renderDevGrid(){
+  const box = $('devGrid');
+  if(!box) return;
+  const t = ui.dev.type;
+  const list = db.devices.filter(d => {
+    if(!t) return true;
+    if(t === 'laptop') return d.type === 'laptop-mac' || d.type === 'laptop-win';
+    return d.type === t;
+  });
+  if(!list.length){
+    box.innerHTML = `<div class="table-wrap" style="grid-column:1/-1"><div class="empty-row">${db.devices.length ? '该类型下还没有设备' : '还没有设备，点击「+ 新增设备」'}</div></div>`;
+    return;
+  }
+  box.innerHTML = list.map(d => {
+    const accs = db.accounts.filter(a => a.deviceId === d.id);
+    const alive = accs.filter(a => a.status === 'alive').length;
+    const banned = accs.filter(a => a.status === 'banned').length;
+    const isFp = d.type === 'fingerprint';
+    const isAndroid = d.type === 'android';
+    const badgeBg = isFp ? '#0891b2' : isAndroid ? '#0f9d63' : d.type === 'iphone' ? '#7c3aed' : '#475569';
+    const badgeTxt = isFp ? 'W' : isAndroid ? 'AN' : d.type === 'iphone' ? 'iOS' : 'PC';
+    const typeLabel = DEVICE_LABEL[d.type] || d.type;
+    const proxy = pxName(d.proxyId);
+    return `<article class="device-card">
+      <div class="dc-head">
+        <span class="pbadge" style="background:${badgeBg}">${badgeTxt}</span>
+        <span class="dc-name">${esc(d.name)}</span>
+        <span class="badge gray nodot">${esc(typeLabel)}</span>
+      </div>
+      <div class="dc-meta"><span>所属人</span><b>${esc(d.owner || '—')}</b></div>
+      ${d.model ? `<div class="dc-meta"><span>型号 / 系统</span><b>${esc(d.model)}</b></div>` : ''}
+      ${d.color ? `<div class="dc-meta"><span>颜色</span><b>${esc(d.color)}</b></div>` : ''}
+      ${d.sim ? `<div class="dc-meta"><span>插卡</span><b>${esc(d.sim)}</b></div>` : ''}
+      ${isFp ? `
+        <div class="dc-meta"><span>窗口数量</span><b>${(+d.windows || 0)} 个</b></div>
+        <div class="dc-meta"><span>宿主电脑</span><b>${esc(d.host || '—')}</b></div>
+        <div class="dc-meta"><span>注册方账户</span><b>${esc(d.regAcc || '—')}</b></div>
+        <div class="dc-meta"><span>常用代理</span><b>${esc(proxy || '—')}</b></div>
+        <div class="dc-meta"><span>IP 地域</span><b>${esc(d.ipRegion || '—')}</b></div>` : ''}
+      <div class="dc-divider"></div>
+      <div class="dc-acc-head">
+        <span>登录账户 ${accs.length} 个</span>
+        <span class="muted">存活 ${alive} · 封禁 ${banned}</span>
+      </div>
+      ${accs.length ? accs.slice(0,4).map(a =>
+        `<div class="dc-acc"><span>${esc(a.platform)} · ${esc(a.name)}</span><span class="badge ${statusObj(a.status).cls}">${statusObj(a.status).label}</span></div>`
+      ).join('') + (accs.length > 4 ? `<div class="dc-empty">还有 ${accs.length - 4} 个…</div>` : '')
+        : `<div class="dc-empty">暂无绑定账户</div>`}
+      <div class="dc-foot">
+        <button class="btn sm" data-device="${d.id}" onclick="App.gotoDeviceAccounts(this)">查看账户</button>
+        <button class="btn sm" onclick="App.openDevice('${d.id}')">编辑</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+function openDevice(id){
+  editType = 'device';
+  editId = id || null;
+  const d = id ? db.devices.find(x => x.id === id) : null;
+  $('devModalTitle').textContent = d ? '编辑设备 · ' + d.name : '新增设备';
+  $('devDeleteBtn').style.display = d ? '' : 'none';
+  $('f_dev_type').value = d ? d.type : 'laptop-mac';
+  fillProxySelect('f_dev_proxy', d ? d.proxyId : '');
+  const vals = {
+    f_dev_name: d ? d.name : '', f_dev_owner: d ? d.owner : '', f_dev_model: d ? d.model : '',
+    f_dev_color: d ? d.color : '', f_dev_sim: d ? d.sim : '', f_dev_windows: d ? d.windows : '',
+    f_dev_host: d ? d.host : '', f_dev_regacc: d ? d.regAcc : '', f_dev_ipregion: d ? d.ipRegion : '',
+    f_dev_note: d ? d.note : ''
+  };
+  Object.keys(vals).forEach(k => { $(k).value = vals[k] == null ? '' : vals[k]; });
+  $('devModal').classList.add('show');
+}
+function saveDevice(e){
+  e.preventDefault();
+  const g = id => $(id).value.trim();
+  const name = g('f_dev_name');
+  if(!name){ toast('请填写设备名称', 'bad'); return; }
+  const data = {
+    type: $('f_dev_type').value,
+    name, owner: g('f_dev_owner'), model: g('f_dev_model'), color: g('f_dev_color'),
+    sim: g('f_dev_sim'),
+    windows: parseInt(g('f_dev_windows') || '0', 10) || 0,
+    host: g('f_dev_host'), regAcc: g('f_dev_regacc'),
+    proxyId: $('f_dev_proxy').value, ipRegion: g('f_dev_ipregion'),
+    note: g('f_dev_note')
+  };
+  if(editId){
+    const i = db.devices.findIndex(x => x.id === editId);
+    if(i >= 0) db.devices[i] = Object.assign({}, db.devices[i], data, {id:editId});
+  }else{
+    data.id = uid();
+    db.devices.push(data);
+  }
+  saveDB(); closeModal('devModal'); refreshAll(); toast(editId ? '设备已更新' : '设备已新增');
+}
+function deleteDevice(){
+  if(!editId) return;
+  const used = db.accounts.filter(a => a.deviceId === editId).length;
+  if(!confirm(used ? `该设备下还有 ${used} 个账户记录，删除后账户会解除设备绑定。确认删除？` : '确认删除该设备？')) return;
+  db.accounts.forEach(a => { if(a.deviceId === editId) a.deviceId = ''; });
+  db.devices = db.devices.filter(x => x.id !== editId);
+  saveDB(); closeModal('devModal'); refreshAll(); toast('设备已删除');
+}
+
+/* ================= 代理 ================= */
+function sourceLabel(v){ return v === 'built' ? '自建' : v === 'bought' ? '购买' : v === 'other' ? '其他' : '—'; }
+function sourceBadge(v){
+  const cls = v === 'built' ? 'src-built' : v === 'bought' ? 'src-bought' : 'src-other';
+  return `<span class="badge ${cls} nodot">${sourceLabel(v)}</span>`;
+}
+function priceText(p){
+  if(p.price === '' || p.price == null) return '<span class="muted">—</span>';
+  return `<span class="price">¥${esc(p.price)}<span class="muted" style="font-weight:500">/${p.priceUnit === 'year' ? '年' : '月'}</span></span>`;
+}
+function purityHtml(v){
+  if(v === '' || v == null) return '<span class="muted">—</span>';
+  const n = Math.max(0, Math.min(100, Number(v) || 0));
+  const cls = n >= 80 ? 'ok' : n >= 60 ? 'warn' : 'danger';
+  return `<div class="purity"><div class="purity-bar"><i class="${cls}" style="width:${n}%"></i></div><span>${n}%</span></div>`;
+}
+function monthlyCost(){
+  let sum = 0;
+  db.proxies.forEach(p => {
+    const n = Number(p.price);
+    if(!n) return;
+    sum += p.priceUnit === 'year' ? n / 12 : n;
+  });
+  return '¥' + (Math.round(sum * 10) / 10);
+}
+function avgPurityText(){
+  const vals = db.proxies.map(p => p.purity).filter(v => v !== '' && v != null).map(Number).filter(n => !isNaN(n));
+  if(!vals.length) return '—';
+  return Math.round(vals.reduce((a,b) => a + b, 0) / vals.length) + '%';
+}
+function regionCost(list){
+  let sum = 0, has = false;
+  list.forEach(p => {
+    const n = Number(p.price);
+    if(!n) return;
+    has = true;
+    sum += p.priceUnit === 'year' ? n / 12 : n;
+  });
+  return has ? '月成本 ¥' + (Math.round(sum * 10) / 10) : '';
+}
+function renderProxies(){
+  const groups = {};
+  db.proxies.forEach(p => {
+    const k = regionKey(p.region) || '未填写地域';
+    (groups[k] = groups[k] || []).push(p);
+  });
+  const keys = Object.keys(groups).sort((a,b) => a.localeCompare(b,'zh'));
+  const boundAccounts = db.proxies.reduce((n,p) => n + db.accounts.filter(a => a.proxyId === p.id || a.regProxyId === p.id).length, 0);
+
+  $('view').innerHTML = `
+    <section class="section">
+      <div class="section-head">
+        <h2>代理节点</h2>
+        <div class="head-actions">
+          <button class="btn" onclick="App.openIpTest()">IP 检测</button>
+          <button class="btn primary" onclick="App.openProxy()">+ 新增代理</button>
+        </div>
+      </div>
+      <p class="section-note">按 IP 地域自动分组。来源、渠道、价格由你维护；<b>纯净度不会自动检测</b>，请先点「检测」在 ip.net.coffee 查看评分，再点「回填」填入实测百分比。</p>
+      ${db.proxies.length ? `
+        <div class="status-row" style="margin-bottom:20px">
+          <div class="status-tile" style="cursor:default"><span class="badge blue nodot">地区</span><span class="snum">${keys.length}</span></div>
+          <div class="status-tile" style="cursor:default"><span class="badge gray nodot">节点</span><span class="snum">${db.proxies.length}</span></div>
+          <div class="status-tile" style="cursor:default"><span class="badge ok nodot">绑定账户</span><span class="snum">${boundAccounts}</span></div>
+          <div class="status-tile" style="cursor:default"><span class="badge warn nodot">平均纯净度</span><span class="snum" style="font-size:18px">${avgPurityText()}</span></div>
+          <div class="status-tile" style="cursor:default"><span class="badge purple nodot">月成本</span><span class="snum" style="font-size:18px">${monthlyCost()}</span></div>
+        </div>
+        ${keys.map(k => `
+          <div class="px-group">
+            <div class="px-group-head"><b>${esc(k)}</b><span>${groups[k].length} 个节点</span><span class="px-region-total">${regionCost(groups[k])}</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>名称</th><th>来源</th><th>价格</th><th title="需在 ip.net.coffee 检测后手动回填">纯净度（手动）</th><th>协议 / 地址</th><th>绑定</th><th>备注</th><th style="text-align:right">操作</th></tr></thead>
+              <tbody>
+                ${groups[k].map(p => {
+                  const accs = db.accounts.filter(a => a.proxyId === p.id || a.regProxyId === p.id);
+                  const wins = db.devices.filter(d => d.type === 'fingerprint' && d.proxyId === p.id).length;
+                  return `<tr>
+                    <td><div class="strong">${esc(p.name)}</div><div class="sub">${esc(p.region || '—')} · ${PROXY_TYPE[p.type] || p.type || '—'}</div></td>
+                    <td>${sourceBadge(p.sourceType)}${p.sourceChannel ? `<div class="sub">${esc(p.sourceChannel)}</div>` : ''}</td>
+                    <td>${priceText(p)}</td>
+                    <td>${purityHtml(p.purity)}${p.purityDate ? `<div class="sub">检测 ${esc(p.purityDate)}</div>` : ''}</td>
+                    <td><div class="strong" style="font-weight:600">${esc(p.proto || '—')}</div><div class="sub">${esc(p.addr || '—')}</div></td>
+                    <td><div class="strong" style="font-weight:600">${accs.length} 账户</div><div class="sub">${wins} 窗口</div></td>
+                    <td class="muted">${esc(p.note || '—')}</td>
+                    <td class="right">
+                      <button class="btn sm" data-proxy="${esc(p.name)}" onclick="App.openIpTest(this.dataset.proxy)">检测</button>
+                      <button class="btn sm" onclick="App.quickPurity('${p.id}')" title="手动回填 ip.net.coffee 的实测纯净度">回填</button>
+                      <button class="btn sm" onclick="App.openProxy('${p.id}')">编辑</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div>
+          </div>`).join('')}
+      ` : `<div class="table-wrap"><div class="empty-row">还没有代理节点，点击「+ 新增代理」</div></div>`}
+    </section>`;
+}
+function openProxy(id){
+  editType = 'proxy';
+  editId = id || null;
+  const p = id ? db.proxies.find(x => x.id === id) : null;
+  $('pxModalTitle').textContent = p ? '编辑代理 · ' + p.name : '新增代理';
+  $('pxDeleteBtn').style.display = p ? '' : 'none';
+  $('f_px_type').value = p ? p.type : 'residential';
+  $('f_px_source_type').value = p ? (p.sourceType || 'bought') : 'bought';
+  $('f_px_unit').value = p ? (p.priceUnit || 'month') : 'month';
+  const vals = {
+    f_px_name: p ? p.name : '', f_px_region: p ? p.region : '',
+    f_px_proto: p ? p.proto : '', f_px_addr: p ? p.addr : '',
+    f_px_channel: p ? p.sourceChannel : '', f_px_price: p ? p.price : '',
+    f_px_purity: p ? p.purity : '', f_px_puritydate: p ? p.purityDate : '',
+    f_px_note: p ? p.note : ''
+  };
+  Object.keys(vals).forEach(k => { $(k).value = vals[k] == null ? '' : vals[k]; });
+  $('pxModal').classList.add('show');
+}
+function saveProxy(e){
+  e.preventDefault();
+  const g = id => $(id).value.trim();
+  const name = g('f_px_name');
+  if(!name){ toast('请填写代理名称', 'bad'); return; }
+  let purity = '';
+  if(g('f_px_purity') !== ''){
+    const n = Number(g('f_px_purity'));
+    if(isNaN(n) || n < 0 || n > 100){ toast('纯净度需在 0 - 100 之间', 'bad'); return; }
+    purity = n;
+  }
+  const priceRaw = g('f_px_price');
+  if(priceRaw !== '' && (isNaN(Number(priceRaw)) || Number(priceRaw) < 0)){
+    toast('价格需为不小于 0 的数字', 'bad'); return;
+  }
+  const data = {
+    name, type: $('f_px_type').value, region: g('f_px_region'),
+    proto: g('f_px_proto'), addr: g('f_px_addr'),
+    sourceType: $('f_px_source_type').value,
+    sourceChannel: g('f_px_channel'),
+    price: priceRaw, priceUnit: $('f_px_unit').value,
+    purity, purityDate: g('f_px_puritydate'),
+    note: g('f_px_note')
+  };
+  if(editId){
+    const i = db.proxies.findIndex(x => x.id === editId);
+    if(i >= 0) db.proxies[i] = Object.assign({}, db.proxies[i], data, {id:editId});
+  }else{
+    data.id = uid();
+    db.proxies.push(data);
+  }
+  saveDB(); closeModal('pxModal'); refreshAll(); toast(editId ? '代理已更新' : '代理已新增');
+}
+function quickPurity(id){
+  const p = db.proxies.find(x => x.id === id);
+  if(!p) return;
+  const input = prompt('请输入 ip.net.coffee 实测纯净度（0 - 100），留空可清除：', p.purity == null ? '' : String(p.purity));
+  if(input === null) return;
+  const raw = String(input).trim();
+  if(raw === ''){
+    p.purity = '';
+    p.purityDate = '';
+  }else{
+    const n = Number(raw);
+    if(isNaN(n) || n < 0 || n > 100){ toast('纯净度需在 0 - 100 之间', 'bad'); return; }
+    p.purity = n;
+    p.purityDate = today();
+  }
+  saveDB(); refreshAll(); toast('纯净度已回填');
+}
+function deleteProxy(){
+  if(!editId) return;
+  const used = db.accounts.filter(a => a.proxyId === editId || a.regProxyId === editId).length;
+  if(!confirm(used ? `该代理被 ${used} 个账户引用，删除后会解除关联。确认删除？` : '确认删除该代理？')) return;
+  db.accounts.forEach(a => {
+    if(a.proxyId === editId) a.proxyId = '';
+    if(a.regProxyId === editId) a.regProxyId = '';
+  });
+  db.devices.forEach(d => { if(d.proxyId === editId) d.proxyId = ''; });
+  db.proxies = db.proxies.filter(x => x.id !== editId);
+  saveDB(); closeModal('pxModal'); refreshAll(); toast('代理已删除');
+}
+
+/* ================= IP 检测 ================= */
+function openIpTest(name){
+  $('ipLead').textContent = name
+    ? `正在核对代理「${name}」：请在配置了该代理的指纹浏览器窗口中打开检测页，确认出口 IP 与代理地域一致。`
+    : '在配置了目标代理的浏览器窗口中打开检测页，核对出口 IP 与代理地域是否一致。';
+  $('ipModal').classList.add('show');
+}
+function openIpSite(){
+  window.open(IP_URL, '_blank', 'noopener');
+}
+function copyIp(){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(IP_URL).then(() => toast('检测链接已复制')).catch(() => toast('复制失败，请手动复制', 'bad'));
+  }else{
+    toast('检测地址：' + IP_URL);
+  }
+}
+
+/* ================= 备份 ================= */
+function exportData(){
+  const payload = {app:'账号资产管家', version:2, exportedAt:new Date().toISOString(), data:db};
+  download(`账号资产备份-${today()}.json`, JSON.stringify(payload, null, 2));
+  toast('已导出 JSON 备份');
+}
+function importData(){ $('importFile').click(); }
+function handleImport(e){
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      const data = parsed.data || parsed;
+      if(!data || !Array.isArray(data.accounts) || !Array.isArray(data.devices) || !Array.isArray(data.proxies)){
+        throw new Error('bad format');
+      }
+      if(!confirm(`将导入：设备 ${data.devices.length} 个、账户 ${data.accounts.length} 个、代理 ${data.proxies.length} 个。当前数据会被覆盖，确认？`)) return;
+      db = {devices:data.devices, accounts:data.accounts, proxies:data.proxies};
+      saveDB(); refreshAll(); toast('数据导入成功');
+    }catch(err){
+      toast('导入失败：文件格式不正确', 'bad');
+    }finally{
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+function clearAll(){
+  if(!confirm('确认清空全部设备、账户、代理数据？建议先导出备份。')) return;
+  db = {devices:[], accounts:[], proxies:[]};
+  saveDB(); switchTab('overview'); toast('数据已清空');
+}
+function seedDemo(){
+  const has = db.accounts.length || db.devices.length || db.proxies.length;
+  if(has && !confirm('载入示例数据会覆盖当前数据，确认继续？')) return;
+  const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0,10); };
+  db = {
+    proxies:[
+      {id:'p1', name:'美西住宅-01', type:'residential', region:'美国-洛杉矶', proto:'SOCKS5', addr:'192.168.10.21:1080', sourceType:'bought', sourceChannel:'https://proxy-provider.com', price:120, priceUnit:'month', purity:'', purityDate:'', note:'供应商A 专线'},
+      {id:'p2', name:'美东住宅-02', type:'residential', region:'美国-纽约', proto:'HTTP', addr:'192.168.10.22:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:960, priceUnit:'year', purity:'', purityDate:'', note:'供应商B'},
+      {id:'p3', name:'东南亚移动-01', type:'mobile', region:'泰国-曼谷', proto:'HTTP', addr:'192.168.10.23:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:80, priceUnit:'month', purity:'', purityDate:'', note:'TikTok 东南亚号'},
+      {id:'p4', name:'香港机房-01', type:'datacenter', region:'中国香港', proto:'HTTP', addr:'192.168.10.24:8080', sourceType:'built', sourceChannel:'自建 VPS（阿里云）', price:60, priceUnit:'month', purity:'', purityDate:'', note:'领英专用'},
+      {id:'p5', name:'新加坡-住宅-01', type:'residential', region:'新加坡', proto:'HTTP', addr:'202.156.27.119:8080', sourceType:'built', sourceChannel:'自建 VPS', price:800, priceUnit:'year', purity:'', purityDate:'', note:'刷 tk 和 fb'}
+    ],
+    devices:[
+      {id:'d1', type:'iphone', name:'白iPhone13-无卡', owner:'小王', model:'iPhone 13', color:'白色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'主用 TikTok / FB'},
+      {id:'d2', type:'iphone', name:'黑iPhone12-无卡', owner:'小李', model:'iPhone 12', color:'黑色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'WhatsApp 专用'},
+      {id:'d3', type:'fingerprint', name:'AdsPower-小王机', owner:'小王', model:'', color:'', sim:'', windows:6, host:'Macbook Pro 小王', regAcc:'google-owner@xxx.com', proxyId:'p1', ipRegion:'美国-洛杉矶', note:'宿主机在办公室'},
+      {id:'d4', type:'laptop-win', name:'办公室Win-01', owner:'团队', model:'Win11 16G', color:'', sim:'', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:''},
+      {id:'d5', type:'android', name:'红米Note12-工作微信', owner:'小王', model:'Redmi Note 12', color:'蓝色', sim:'有卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'工作微信专用'}
+    ],
+    accounts:[
+      {id:'a1', platform:'TikTok', name:'tt_001', nick:'欧美美妆号', email:'tt001@gmail.com', status:'alive', regDate:daysAgo(90), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'每周发 3 条，先浏览 2 分钟再发', created:daysAgo(90), updated:daysAgo(0)},
+      {id:'a2', platform:'Facebook', name:'fb_002', nick:'老客户沟通号', email:'fb002@gmail.com', status:'alive', regDate:daysAgo(120), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d1', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'', created:daysAgo(120), updated:daysAgo(1)},
+      {id:'a3', platform:'Facebook', name:'fb_003', nick:'备用号', email:'fb003@outlook.com', status:'banned', regDate:daysAgo(60), regRegion:'美国-纽约', regProxyId:'p2', deviceId:'d1', proxyId:'p2', currRegion:'美国-纽约', banDate:daysAgo(3), note:'发广告被限后封禁', created:daysAgo(60), updated:daysAgo(3)},
+      {id:'a4', platform:'TikTok', name:'tt_002', nick:'东南亚女装号', email:'tt002@gmail.com', status:'warming', regDate:daysAgo(10), regRegion:'泰国-曼谷', regProxyId:'p3', deviceId:'d3', proxyId:'p3', currRegion:'泰国-曼谷', banDate:'', note:'新号养号中', created:daysAgo(10), updated:daysAgo(0)},
+      {id:'a5', platform:'LinkedIn', name:'li_cheng', nick:'B2B 主号', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(200), regRegion:'中国香港', regProxyId:'p4', deviceId:'d4', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', created:daysAgo(200), updated:daysAgo(2)},
+      {id:'a6', platform:'TikTok', name:'tt_003', nick:'测试风险号', email:'tt003@gmail.com', status:'alive', regDate:daysAgo(30), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p2', currRegion:'美国-纽约', banDate:'', note:'演示：登录地域与注册地不一致', created:daysAgo(30), updated:daysAgo(0)},
+      {id:'a7', platform:'WhatsApp Business', name:'wa_chen', nick:'WhatsApp 商务', email:'wa@gmail.com', status:'alive', regDate:daysAgo(150), regRegion:'中国香港', regProxyId:'p4', deviceId:'d2', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', created:daysAgo(150), updated:daysAgo(4)},
+      {id:'a8', platform:'Gmail', name:'cheng@gmail.com', nick:'收件邮箱', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(300), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'', currRegion:'', banDate:'', note:'', created:daysAgo(300), updated:daysAgo(10)},
+      {id:'a9', platform:'微信', name:'wx_work_01', nick:'工作微信', email:'', status:'alive', regDate:daysAgo(80), regRegion:'中国', regProxyId:'', deviceId:'d5', proxyId:'', currRegion:'中国', banDate:'', note:'安卓工作机专用', created:daysAgo(80), updated:daysAgo(0)}
+    ]
+  };
+  saveDB(); refreshAll(); switchTab('overview'); toast('示例数据已载入（纯净度为演示值，请按实测修改）');
+}
+
+/* ================= 通用 ================= */
+function closeModal(id){
+  const el = $(id);
+  if(el) el.classList.remove('show');
+}
+function refreshAll(){
+  if(ui.tab === 'overview') renderOverview();
+  else if(ui.tab === 'proxies') renderProxies();
+  else if(ui.tab === 'devices') renderDevices();
+  else if(ui.tab === 'accounts') renderAccounts();
+}
+
+/* ================= 启动 ================= */
+function boot(){
+  db = loadDB();
+  auth = readAuth();
+  document.querySelectorAll('.modal-mask').forEach(m => {
+    m.addEventListener('click', e => {
+      if(e.target === m) m.classList.remove('show');
+    });
+  });
+  if(!auth){ showSetup(); return; }
+  if(sessionStorage.getItem(SESSION_KEY) === '1'){ showApp(); }
+  else { showLogin(); }
+}
+
+const App = {
+  go, gotoAccounts, gotoDevices, gotoPlatform, gotoDeviceAccounts, openRisk,
+  setDevType, openIpTest, openIpSite, copyIp, onProxyPick,
+  openAccount, saveAccount, deleteAccount, markBanned,
+  openDevice, saveDevice, deleteDevice,
+  openProxy, saveProxy, deleteProxy, quickPurity,
+  setAccQ, setAccFilter, resetAccFilters,
+  exportData, importData, handleImport, seedDemo, clearAll,
+  submitSetup, submitLogin, forgotPassword, lock,
+  closeModal
+};
+window.App = App;
+
+boot();
+})();
+</script>
+</body>
+</html>
