@@ -57,8 +57,8 @@ npx serve .
 
 **最新版本：v1.0.0**
 
-- 直接下载单文件：[account-manager.html](https://github.com/YOUR_USERNAME/account-hub/releases/download/v1.0.0/account-manager.html)
-- 或者下载压缩包：[account-manager-v1.0.0.zip](https://github.com/YOUR_USERNAME/account-hub/releases/download/v1.0.0/account-manager-v1.0.0.zip)
+- 直接下载单文件：[account-manager.html](https://github.com/hengsheng-tissue/account-hub/releases/download/v1.0.0/account-manager.html)
+- 或者下载压缩包：[account-manager-v1.0.0.zip](https://github.com/hengsheng-tissue/account-hub/releases/download/v1.0.0/account-manager-v1.0.0.zip)
 
 > ⚠️ 发布链接会在你真正 push 到 GitHub 后自动生成，上面是占位符。
 
