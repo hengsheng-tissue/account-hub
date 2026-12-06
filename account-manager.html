@@ -101,6 +101,13 @@
   .input,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:#fff;border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
   .input:focus,select:focus,textarea:focus{border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.13)}
   textarea.input{resize:vertical;min-height:64px}
+  /* 购买记录：需要一眼看到，用强调色底 + 左边框突出 */
+  .field.record .input{background:var(--accent-soft);border-color:#c7ccff;border-left:3px solid var(--accent);min-height:96px;line-height:1.65}
+  .field.record .input:focus{background:#fff}
+  .field.record label{color:var(--accent-ink)}
+  /* 表格里的购买记录：单行截断，悬停看全文 */
+  .record-peek{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:1px 6px;margin-top:3px;cursor:help}
+  .record-peek.plain{color:var(--muted);background:#f1f3f7}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8a94a6 50%),linear-gradient(135deg,#8a94a6 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
   .section{margin-bottom:30px}
   .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
@@ -190,6 +197,14 @@
   .device-card:hover{border-color:#dfe3ee;box-shadow:var(--shadow-md)}
   .dc-head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
   .dc-name{font-size:13.5px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 使用状态：可点击切换 */
+  .use-toggle{flex:0 0 auto;border:1px solid transparent;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+  .use-toggle.active{background:var(--ok-soft);color:var(--ok);border-color:#b7e6cf}
+  .use-toggle.active:hover{background:#d6f1e3}
+  .use-toggle.idle{background:#f1f3f7;color:#64748b;border-color:#dfe3ec}
+  .use-toggle.idle:hover{background:#e6e9f0}
+  .device-card.is-idle{background:var(--surface-2);border-style:dashed}
+  .device-card.is-idle .dc-name,.device-card.is-idle .pbadge{opacity:.5}
   .dc-meta{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;padding:2px 0}
   .dc-meta b{color:var(--ink);font-weight:600;text-align:right}
   .dc-divider{height:1px;background:var(--line);margin:8px 0 4px}
@@ -404,6 +419,23 @@
         </div>
       </div>
       <div class="form-section">
+        <h4>来源与成本</h4>
+        <div class="form-grid">
+          <div class="field"><label>来源类型</label><select id="f_acc_source_type">
+            <option value="">— 未记录 —</option>
+            <option value="bought">购买</option>
+            <option value="self">自己号码注册</option>
+            <option value="other">其他 / 赠送</option>
+          </select></div>
+          <div class="field"><label>来源渠道</label><input class="input" id="f_acc_source_channel" placeholder="网址，或 微信-xxx 等自定义"></div>
+          <div class="field"><label>购买登录账户</label><input class="input" id="f_acc_buy_account" placeholder="买来后登录用的账号 / 邮箱"></div>
+          <div class="field"><label>购买登录密码</label><input class="input" id="f_acc_buy_password" placeholder="对应密码"></div>
+          <div class="field"><label>购买价格</label><input class="input" id="f_acc_buy_price" type="number" min="0" step="0.01" placeholder="如 120"></div>
+          <div class="field"><label>可使用时长</label><input class="input" id="f_acc_buy_duration" placeholder="如 永久 / 30 天 / 1 年"></div>
+          <div class="field full record"><label>购买记录 / 卖家说明</label><textarea class="input" id="f_acc_buy_record" placeholder="把购买页面上卖家给的说明原样记在这里，例如：&#10;· 换绑邮箱：需在 24 小时内完成，换绑后原邮箱作废&#10;· 首次登录请用住宅 IP，不要切换设备&#10;· 原始注册地 / 出生日期 / 密保问题等卖家提供的信息"></textarea></div>
+        </div>
+      </div>
+      <div class="form-section">
         <h4>备注</h4>
         <div class="form-grid">
           <div class="field full"><label>操作备注（养号计划、登录频率、封禁原因等）</label><textarea class="input" id="f_acc_note" placeholder="如：每周发 3 条，先浏览 2 分钟再发"></textarea></div>
@@ -439,6 +471,11 @@
           <div class="field"><label>型号 / 系统</label><input class="input" id="f_dev_model" placeholder="如 iPhone 13 / Redmi Note 12"></div>
           <div class="field"><label>颜色（手机）</label><input class="input" id="f_dev_color" placeholder="如 白色 / 蓝色"></div>
           <div class="field"><label>SIM / 插卡（手机）</label><input class="input" id="f_dev_sim" placeholder="如 无卡 / 有卡"></div>
+          <div class="field"><label>使用状态</label><select id="f_dev_use">
+            <option value="active">在用</option>
+            <option value="idle">已停用</option>
+          </select></div>
+          <div class="field"><label>计量时间（开始计费 / 启用）</label><input class="input" id="f_dev_startdate" type="date"></div>
         </div>
       </div>
       <div class="form-section">
@@ -488,7 +525,7 @@
             <option value="built">自己搭建</option>
             <option value="other">其他 / 赠送</option>
           </select></div>
-          <div class="field"><label>来源渠道</label><input class="input" id="f_px_channel" placeholder="网址，或 微信-xxx"></div>
+          <div class="field"><label>来源渠道 / 购买网址</label><input class="input" id="f_px_channel" placeholder="供应商网址，或 微信-xxx"></div>
           <div class="field"><label>价格</label><input class="input" id="f_px_price" type="number" min="0" step="0.01" placeholder="如 120"></div>
           <div class="field"><label>计费周期</label><select id="f_px_unit">
             <option value="month">元 / 月</option>
@@ -501,7 +538,7 @@
       <div class="form-section">
         <h4>备注</h4>
         <div class="form-grid">
-          <div class="field full"><label>备注</label><input class="input" id="f_px_note" placeholder="供应商、绑定用途等"></div>
+          <div class="field full record"><label>备注 / 搭建说明</label><textarea class="input" id="f_px_note" placeholder="自由记录，买了什么、怎么搭的、给谁用，例如：&#10;· 购买：供应商、套餐流量、续费日期、是否支持更换 IP&#10;· 自己搭建：云厂商（阿里云 / AWS / Vultr）、地区、带宽、部署方式（x-ui / v2ray）、续费提醒&#10;· 绑定用途：这个节点目前给哪几个账号或指纹窗口用"></textarea></div>
         </div>
       </div>
       <div class="modal-foot">
@@ -544,30 +581,31 @@ const SESSION_KEY = 'fx_acc_mgr_session_v2';
 const IP_URL = 'https://ip.net.coffee/ip/';
 
 const PLATFORMS = [
-  {name:'Facebook', short:'f', color:'#1877f2'},
-  {name:'TikTok', short:'TT', color:'#111827'},
-  {name:'Instagram', short:'IG', color:'#e1306c'},
-  {name:'YouTube', short:'YT', color:'#ff0000'},
-  {name:'LinkedIn', short:'in', color:'#0a66c2'},
-  {name:'X (Twitter)', short:'X', color:'#111827'},
-  {name:'Pinterest', short:'P', color:'#e60023'},
-  {name:'WhatsApp Business', short:'WA', color:'#25d366'},
-  {name:'Gmail', short:'G', color:'#ea4335'},
-  {name:'谷歌账户 (Google)', short:'G', color:'#4285f4'},
-  {name:'Outlook', short:'O', color:'#0078d4'},
-  {name:'Yahoo', short:'Y', color:'#6001d2'},
-  {name:'Telegram', short:'TG', color:'#229ed9'},
-  {name:'Discord', short:'D', color:'#5865f2'},
-  {name:'微信', short:'微', color:'#07c160'},
-  {name:'抖音', short:'抖', color:'#111827'},
-  {name:'淘宝 / 速卖通', short:'淘', color:'#ff5000'},
-  {name:'Amazon', short:'A', color:'#ff9900'},
-  {name:'eBay', short:'e', color:'#e53238'},
-  {name:'Shopee', short:'S', color:'#ee4d2d'},
-  {name:'Lazada', short:'L', color:'#f57224'},
-  {name:'其他', short:'?', color:'#64748b'}
+  {name:'Facebook', short:'f', color:'#1877f2', zone:'intl'},
+  {name:'TikTok', short:'TT', color:'#111827', zone:'intl'},
+  {name:'Instagram', short:'IG', color:'#e1306c', zone:'intl'},
+  {name:'YouTube', short:'YT', color:'#ff0000', zone:'intl'},
+  {name:'LinkedIn', short:'in', color:'#0a66c2', zone:'intl'},
+  {name:'X (Twitter)', short:'X', color:'#111827', zone:'intl'},
+  {name:'Pinterest', short:'P', color:'#e60023', zone:'intl'},
+  {name:'WhatsApp Business', short:'WA', color:'#25d366', zone:'intl'},
+  {name:'Gmail', short:'G', color:'#ea4335', zone:'intl'},
+  {name:'谷歌账户 (Google)', short:'G', color:'#4285f4', zone:'intl'},
+  {name:'Outlook', short:'O', color:'#0078d4', zone:'intl'},
+  {name:'Yahoo', short:'Y', color:'#6001d2', zone:'intl'},
+  {name:'Telegram', short:'TG', color:'#229ed9', zone:'intl'},
+  {name:'Discord', short:'D', color:'#5865f2', zone:'intl'},
+  {name:'Amazon', short:'A', color:'#ff9900', zone:'intl'},
+  {name:'eBay', short:'e', color:'#e53238', zone:'intl'},
+  {name:'Shopee', short:'S', color:'#ee4d2d', zone:'intl'},
+  {name:'Lazada', short:'L', color:'#f57224', zone:'intl'},
+  {name:'微信', short:'微', color:'#07c160', zone:'cn'},
+  {name:'抖音', short:'抖', color:'#111827', zone:'cn'},
+  {name:'淘宝 / 速卖通', short:'淘', color:'#ff5000', zone:'cn'},
+  {name:'其他', short:'?', color:'#64748b', zone:'other'}
 ];
 const PLATFORM_NAMES = PLATFORMS.map(p => p.name);
+const PLATFORM_ZONES = [['intl','国外平台'],['cn','国内平台'],['other','其他']];
 
 const STATUSES = [
   {v:'alive', label:'存活', cls:'ok'},
@@ -619,7 +657,13 @@ function platMeta(name){
 function devName(id){ const d = db.devices.find(x => x.id === id); return d ? d.name : ''; }
 function pxName(id){ const p = db.proxies.find(x => x.id === id); return p ? p.name : ''; }
 function platformOptions(sel){
-  return PLATFORM_NAMES.map(n => `<option value="${esc(n)}" ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  return PLATFORM_ZONES.map(([zone, label]) => {
+    const items = PLATFORMS.filter(p => p.zone === zone);
+    if(!items.length) return '';
+    return `<optgroup label="${esc(label)}">` + items.map(p =>
+      `<option value="${esc(p.name)}" ${p.name === sel ? 'selected' : ''}>${esc(p.name)}</option>`
+    ).join('') + `</optgroup>`;
+  }).join('');
 }
 function statusOptions(sel){
   return STATUSES.map(s => `<option value="${s.v}" ${s.v === sel ? 'selected' : ''}>${s.label}</option>`).join('');
@@ -1064,7 +1108,7 @@ function renderAccounts(){
         <table>
           <thead><tr>
             <th>账户</th><th>平台</th><th>状态</th><th>注册地域</th>
-            <th>当前设备</th><th>当前代理</th><th>登录地域</th><th>风险</th>
+            <th>当前设备</th><th>当前代理</th><th>登录地域</th><th>来源 / 成本</th><th>风险</th>
             <th style="text-align:right">操作</th>
           </tr></thead>
           <tbody id="accBody"></tbody>
@@ -1082,6 +1126,7 @@ function filteredAccounts(){
     if(ui.acc.device && a.deviceId !== ui.acc.device) return false;
     if(!q) return true;
     const blob = [a.platform,a.name,a.nick,a.email,a.owner,a.purpose,a.note,a.regRegion,a.currRegion,
+      a.sourceChannel,a.buyAccount,a.buyDuration,a.buyRecord,
       devName(a.deviceId), pxName(a.proxyId), pxName(a.regProxyId)].join(' ').toLowerCase();
     return blob.includes(q);
   }).sort((a,b) => String(b.updated||'').localeCompare(String(a.updated||'')));
@@ -1109,13 +1154,14 @@ function renderAccRows(){
       <td>${esc(inDevice || '—')}</td>
       <td>${esc(proxy || '—')}</td>
       <td>${esc(a.currRegion || '—')}</td>
+      <td>${accSourceCell(a)}</td>
       <td>${riskCell}</td>
       <td class="right">
         <button class="btn sm" onclick="App.openAccount('${a.id}')">编辑</button>
         ${a.status !== 'banned' ? `<button class="btn sm danger" onclick="App.markBanned('${a.id}')">标记封禁</button>` : ''}
       </td>
     </tr>`;
-  }).join('') : `<tr><td colspan="9"><div class="empty-row">${db.accounts.length ? '没有符合筛选条件的账户' : '还没有账户，点击右上角「+ 新增账户」'}</div></td></tr>`;
+  }).join('') : `<tr><td colspan="10"><div class="empty-row">${db.accounts.length ? '没有符合筛选条件的账户' : '还没有账户，点击右上角「+ 新增账户」'}</div></td></tr>`;
   $('accCount').textContent = `共 ${list.length} 个账户 · 存活 ${list.filter(a=>a.status==='alive').length} · 封禁 ${list.filter(a=>a.status==='banned').length}`;
 }
 function setAccQ(v){ ui.acc.q = v; renderAccRows(); }
@@ -1153,10 +1199,14 @@ function openAccount(id){
   $('f_acc_device').innerHTML = '<option value="">— 未登录 —</option>' + devOptions(a ? a.deviceId : '');
   $('f_acc_device').value = a ? (a.deviceId || '') : '';
   fillProxySelect('f_acc_proxy', a ? a.proxyId : '');
+  $('f_acc_source_type').value = a ? (a.sourceType || '') : '';
   const vals = {
     f_acc_name: a ? a.name : '', f_acc_nick: a ? a.nick : '', f_acc_email: a ? a.email : '',
     f_acc_regdate: a ? a.regDate : '', f_acc_regregion: a ? a.regRegion : '',
-    f_acc_currregion: a ? a.currRegion : '', f_acc_bandate: a ? a.banDate : '', f_acc_note: a ? a.note : ''
+    f_acc_currregion: a ? a.currRegion : '', f_acc_bandate: a ? a.banDate : '', f_acc_note: a ? a.note : '',
+    f_acc_source_channel: a ? a.sourceChannel : '', f_acc_buy_account: a ? a.buyAccount : '',
+    f_acc_buy_password: a ? a.buyPassword : '', f_acc_buy_price: a ? a.buyPrice : '',
+    f_acc_buy_duration: a ? a.buyDuration : '', f_acc_buy_record: a ? a.buyRecord : ''
   };
   Object.keys(vals).forEach(k => { $(k).value = vals[k] || ''; });
   $('accModal').classList.add('show');
@@ -1169,6 +1219,10 @@ function saveAccount(e){
   const platform = $('f_acc_platform').value;
   const dup = db.accounts.find(a => a.id !== editId && a.platform === platform && String(a.name).toLowerCase() === name.toLowerCase());
   if(dup){ toast('该平台下已存在同名账号，请检查', 'bad'); return; }
+  const priceRaw = g('f_acc_buy_price');
+  if(priceRaw !== '' && (isNaN(Number(priceRaw)) || Number(priceRaw) < 0)){
+    toast('购买价格需为不小于 0 的数字', 'bad'); return;
+  }
   const data = {
     platform, name,
     nick: g('f_acc_nick'), email: g('f_acc_email'),
@@ -1179,6 +1233,13 @@ function saveAccount(e){
     proxyId: $('f_acc_proxy').value,
     currRegion: g('f_acc_currregion'),
     banDate: g('f_acc_bandate'), note: g('f_acc_note'),
+    sourceType: $('f_acc_source_type').value,
+    sourceChannel: g('f_acc_source_channel'),
+    buyAccount: g('f_acc_buy_account'),
+    buyPassword: g('f_acc_buy_password'),
+    buyPrice: priceRaw,
+    buyDuration: g('f_acc_buy_duration'),
+    buyRecord: g('f_acc_buy_record'),
     updated: new Date().toISOString()
   };
   if(editId){
@@ -1249,16 +1310,20 @@ function renderDevGrid(){
     const badgeTxt = isFp ? 'W' : isAndroid ? 'AN' : d.type === 'iphone' ? 'iOS' : 'PC';
     const typeLabel = DEVICE_LABEL[d.type] || d.type;
     const proxy = pxName(d.proxyId);
-    return `<article class="device-card">
+    const idle = d.useStatus === 'idle';
+    const usedDays = d.startDate ? Math.max(0, Math.floor((Date.now() - new Date(d.startDate + 'T00:00:00').getTime()) / 86400000)) : null;
+    return `<article class="device-card${idle ? ' is-idle' : ''}">
       <div class="dc-head">
         <span class="pbadge" style="background:${badgeBg}">${badgeTxt}</span>
         <span class="dc-name">${esc(d.name)}</span>
         <span class="badge gray nodot">${esc(typeLabel)}</span>
+        <button class="use-toggle ${idle ? 'idle' : 'active'}" onclick="App.toggleDeviceUse('${d.id}')" title="点击切换使用状态">${idle ? '已停用' : '在用'}</button>
       </div>
       <div class="dc-meta"><span>所属人</span><b>${esc(d.owner || '—')}</b></div>
       ${d.model ? `<div class="dc-meta"><span>型号 / 系统</span><b>${esc(d.model)}</b></div>` : ''}
       ${d.color ? `<div class="dc-meta"><span>颜色</span><b>${esc(d.color)}</b></div>` : ''}
       ${d.sim ? `<div class="dc-meta"><span>插卡</span><b>${esc(d.sim)}</b></div>` : ''}
+      <div class="dc-meta"><span>计量时间</span><b>${d.startDate ? esc(d.startDate) + (usedDays != null ? ` <span class="muted">（已 ${usedDays} 天）</span>` : '') : '—'}</b></div>
       ${isFp ? `
         <div class="dc-meta"><span>窗口数量</span><b>${(+d.windows || 0)} 个</b></div>
         <div class="dc-meta"><span>宿主电脑</span><b>${esc(d.host || '—')}</b></div>
@@ -1288,12 +1353,13 @@ function openDevice(id){
   $('devModalTitle').textContent = d ? '编辑设备 · ' + d.name : '新增设备';
   $('devDeleteBtn').style.display = d ? '' : 'none';
   $('f_dev_type').value = d ? d.type : 'laptop-mac';
+  $('f_dev_use').value = d ? (d.useStatus || 'active') : 'active';
   fillProxySelect('f_dev_proxy', d ? d.proxyId : '');
   const vals = {
     f_dev_name: d ? d.name : '', f_dev_owner: d ? d.owner : '', f_dev_model: d ? d.model : '',
     f_dev_color: d ? d.color : '', f_dev_sim: d ? d.sim : '', f_dev_windows: d ? d.windows : '',
     f_dev_host: d ? d.host : '', f_dev_regacc: d ? d.regAcc : '', f_dev_ipregion: d ? d.ipRegion : '',
-    f_dev_note: d ? d.note : ''
+    f_dev_startdate: d ? d.startDate : '', f_dev_note: d ? d.note : ''
   };
   Object.keys(vals).forEach(k => { $(k).value = vals[k] == null ? '' : vals[k]; });
   $('devModal').classList.add('show');
@@ -1310,6 +1376,8 @@ function saveDevice(e){
     windows: parseInt(g('f_dev_windows') || '0', 10) || 0,
     host: g('f_dev_host'), regAcc: g('f_dev_regacc'),
     proxyId: $('f_dev_proxy').value, ipRegion: g('f_dev_ipregion'),
+    useStatus: $('f_dev_use').value,
+    startDate: g('f_dev_startdate'),
     note: g('f_dev_note')
   };
   if(editId){
@@ -1320,6 +1388,14 @@ function saveDevice(e){
     db.devices.push(data);
   }
   saveDB(); closeModal('devModal'); refreshAll(); toast(editId ? '设备已更新' : '设备已新增');
+}
+function toggleDeviceUse(id){
+  const d = db.devices.find(x => x.id === id);
+  if(!d) return;
+  d.useStatus = d.useStatus === 'idle' ? 'active' : 'idle';
+  saveDB();
+  refreshAll();
+  toast(d.useStatus === 'idle' ? `「${d.name}」已标记为停用` : `「${d.name}」已恢复在用`);
 }
 function deleteDevice(){
   if(!editId) return;
@@ -1335,6 +1411,20 @@ function sourceLabel(v){ return v === 'built' ? '自建' : v === 'bought' ? '购
 function sourceBadge(v){
   const cls = v === 'built' ? 'src-built' : v === 'bought' ? 'src-bought' : 'src-other';
   return `<span class="badge ${cls} nodot">${sourceLabel(v)}</span>`;
+}
+function accSourceLabel(v){ return v === 'bought' ? '购买' : v === 'self' ? '自己注册' : v === 'other' ? '其他' : '—'; }
+function accSourceBadge(v){
+  if(!v) return '<span class="muted">—</span>';
+  const cls = v === 'bought' ? 'src-bought' : v === 'self' ? 'src-built' : 'src-other';
+  return `<span class="badge ${cls} nodot">${accSourceLabel(v)}</span>`;
+}
+function accSourceCell(a){
+  const parts = [accSourceBadge(a.sourceType)];
+  if(a.buyPrice !== '' && a.buyPrice != null) parts.push(`<div class="sub">¥${esc(a.buyPrice)}${a.buyDuration ? ' / ' + esc(a.buyDuration) : ''}</div>`);
+  else if(a.buyDuration) parts.push(`<div class="sub">${esc(a.buyDuration)}</div>`);
+  if(a.sourceChannel) parts.push(`<div class="sub">${esc(a.sourceChannel)}</div>`);
+  if(a.buyRecord) parts.push(`<div class="sub record-peek" title="${esc(a.buyRecord)}">${esc(a.buyRecord)}</div>`);
+  return parts.join('');
 }
 function priceText(p){
   if(p.price === '' || p.price == null) return '<span class="muted">—</span>';
@@ -1413,7 +1503,7 @@ function renderProxies(){
                     <td>${purityHtml(p.purity)}${p.purityDate ? `<div class="sub">检测 ${esc(p.purityDate)}</div>` : ''}</td>
                     <td><div class="strong" style="font-weight:600">${esc(p.proto || '—')}</div><div class="sub">${esc(p.addr || '—')}</div></td>
                     <td><div class="strong" style="font-weight:600">${accs.length} 账户</div><div class="sub">${wins} 窗口</div></td>
-                    <td class="muted">${esc(p.note || '—')}</td>
+                    <td class="muted">${p.note ? `<div class="record-peek plain" title="${esc(p.note)}">${esc(p.note)}</div>` : '—'}</td>
                     <td class="right">
                       <button class="btn sm" data-proxy="${esc(p.name)}" onclick="App.openIpTest(this.dataset.proxy)">检测</button>
                       <button class="btn sm" onclick="App.quickPurity('${p.id}')" title="手动回填 ip.net.coffee 的实测纯净度">回填</button>
@@ -1567,29 +1657,29 @@ function seedDemo(){
   const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0,10); };
   db = {
     proxies:[
-      {id:'p1', name:'美西住宅-01', type:'residential', region:'美国-洛杉矶', proto:'SOCKS5', addr:'192.168.10.21:1080', sourceType:'bought', sourceChannel:'https://proxy-provider.com', price:120, priceUnit:'month', purity:'', purityDate:'', note:'供应商A 专线'},
-      {id:'p2', name:'美东住宅-02', type:'residential', region:'美国-纽约', proto:'HTTP', addr:'192.168.10.22:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:960, priceUnit:'year', purity:'', purityDate:'', note:'供应商B'},
-      {id:'p3', name:'东南亚移动-01', type:'mobile', region:'泰国-曼谷', proto:'HTTP', addr:'192.168.10.23:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:80, priceUnit:'month', purity:'', purityDate:'', note:'TikTok 东南亚号'},
-      {id:'p4', name:'香港机房-01', type:'datacenter', region:'中国香港', proto:'HTTP', addr:'192.168.10.24:8080', sourceType:'built', sourceChannel:'自建 VPS（阿里云）', price:60, priceUnit:'month', purity:'', purityDate:'', note:'领英专用'},
-      {id:'p5', name:'新加坡-住宅-01', type:'residential', region:'新加坡', proto:'HTTP', addr:'202.156.27.119:8080', sourceType:'built', sourceChannel:'自建 VPS', price:800, priceUnit:'year', purity:'', purityDate:'', note:'刷 tk 和 fb'}
+      {id:'p1', name:'美西住宅-01', type:'residential', region:'美国-洛杉矶', proto:'SOCKS5', addr:'192.168.10.21:1080', sourceType:'bought', sourceChannel:'https://proxy-provider.com', price:120, priceUnit:'month', purity:'', purityDate:'', note:'供应商A 住宅专线\n套餐：100GB/月，超量 ¥1.5/GB\n每月 15 号续费，支持后台自助换 IP\n当前给 tt_001 / fb_002 使用'},
+      {id:'p2', name:'美东住宅-02', type:'residential', region:'美国-纽约', proto:'HTTP', addr:'192.168.10.22:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:960, priceUnit:'year', purity:'', purityDate:'', note:'供应商B 年付套餐\n年付 ¥960，不限流量\n续费日：每年 3 月\n注意：换 IP 需联系阿强手动处理'},
+      {id:'p3', name:'东南亚移动-01', type:'mobile', region:'泰国-曼谷', proto:'HTTP', addr:'192.168.10.23:8080', sourceType:'bought', sourceChannel:'微信-阿强', price:80, priceUnit:'month', purity:'', purityDate:'', note:'TikTok 东南亚号专用\n移动 IP，纯净度较高\n月付 ¥80，随时可停'},
+      {id:'p4', name:'香港机房-01', type:'datacenter', region:'中国香港', proto:'HTTP', addr:'192.168.10.24:8080', sourceType:'built', sourceChannel:'自建 VPS（阿里云）', price:60, priceUnit:'month', purity:'', purityDate:'', note:'自己搭建\n云厂商：阿里云 香港轻量应用服务器\n配置：1核2G / 30Mbps / 1TB 流量\n部署：x-ui 面板 + v2ray，端口 8080\n续费提醒：每月 8 号自动扣款\n领英专用，不要拿去跑 TikTok'},
+      {id:'p5', name:'新加坡-住宅-01', type:'residential', region:'新加坡', proto:'HTTP', addr:'202.156.27.119:8080', sourceType:'built', sourceChannel:'自建 VPS（Vultr）', price:800, priceUnit:'year', purity:'', purityDate:'', note:'自己搭建\n云厂商：Vultr 新加坡机房\n配置：1核1G / 1TB 流量\n部署：x-ui + v2ray，IP 202.156.27.119\n续费提醒：每年 6 月\n用途：刷 TikTok 和 Facebook 养号\n备注：实测纯净度 99%（已在 ip.net.coffee 核对）'}
     ],
     devices:[
-      {id:'d1', type:'iphone', name:'白iPhone13-无卡', owner:'小王', model:'iPhone 13', color:'白色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'主用 TikTok / FB'},
-      {id:'d2', type:'iphone', name:'黑iPhone12-无卡', owner:'小李', model:'iPhone 12', color:'黑色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'WhatsApp 专用'},
-      {id:'d3', type:'fingerprint', name:'AdsPower-小王机', owner:'小王', model:'', color:'', sim:'', windows:6, host:'Macbook Pro 小王', regAcc:'google-owner@xxx.com', proxyId:'p1', ipRegion:'美国-洛杉矶', note:'宿主机在办公室'},
-      {id:'d4', type:'laptop-win', name:'办公室Win-01', owner:'团队', model:'Win11 16G', color:'', sim:'', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:''},
-      {id:'d5', type:'android', name:'红米Note12-工作微信', owner:'小王', model:'Redmi Note 12', color:'蓝色', sim:'有卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', note:'工作微信专用'}
+      {id:'d1', type:'iphone', name:'白iPhone13-无卡', owner:'小王', model:'iPhone 13', color:'白色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', useStatus:'active', startDate:daysAgo(200), note:'主用 TikTok / FB'},
+      {id:'d2', type:'iphone', name:'黑iPhone12-无卡', owner:'小李', model:'iPhone 12', color:'黑色', sim:'无卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', useStatus:'active', startDate:daysAgo(180), note:'WhatsApp 专用'},
+      {id:'d3', type:'fingerprint', name:'AdsPower-小王机', owner:'小王', model:'', color:'', sim:'', windows:6, host:'Macbook Pro 小王', regAcc:'google-owner@xxx.com', proxyId:'p1', ipRegion:'美国-洛杉矶', useStatus:'active', startDate:daysAgo(120), note:'宿主机在办公室'},
+      {id:'d4', type:'laptop-win', name:'办公室Win-01', owner:'团队', model:'Win11 16G', color:'', sim:'', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', useStatus:'idle', startDate:daysAgo(400), note:'演示：已停用设备'},
+      {id:'d5', type:'android', name:'红米Note12-工作微信', owner:'小王', model:'Redmi Note 12', color:'蓝色', sim:'有卡', windows:0, host:'', regAcc:'', proxyId:'', ipRegion:'', useStatus:'active', startDate:daysAgo(90), note:'工作微信专用'}
     ],
     accounts:[
-      {id:'a1', platform:'TikTok', name:'tt_001', nick:'欧美美妆号', email:'tt001@gmail.com', status:'alive', regDate:daysAgo(90), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'每周发 3 条，先浏览 2 分钟再发', created:daysAgo(90), updated:daysAgo(0)},
-      {id:'a2', platform:'Facebook', name:'fb_002', nick:'老客户沟通号', email:'fb002@gmail.com', status:'alive', regDate:daysAgo(120), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d1', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'', created:daysAgo(120), updated:daysAgo(1)},
-      {id:'a3', platform:'Facebook', name:'fb_003', nick:'备用号', email:'fb003@outlook.com', status:'banned', regDate:daysAgo(60), regRegion:'美国-纽约', regProxyId:'p2', deviceId:'d1', proxyId:'p2', currRegion:'美国-纽约', banDate:daysAgo(3), note:'发广告被限后封禁', created:daysAgo(60), updated:daysAgo(3)},
-      {id:'a4', platform:'TikTok', name:'tt_002', nick:'东南亚女装号', email:'tt002@gmail.com', status:'warming', regDate:daysAgo(10), regRegion:'泰国-曼谷', regProxyId:'p3', deviceId:'d3', proxyId:'p3', currRegion:'泰国-曼谷', banDate:'', note:'新号养号中', created:daysAgo(10), updated:daysAgo(0)},
-      {id:'a5', platform:'LinkedIn', name:'li_cheng', nick:'B2B 主号', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(200), regRegion:'中国香港', regProxyId:'p4', deviceId:'d4', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', created:daysAgo(200), updated:daysAgo(2)},
-      {id:'a6', platform:'TikTok', name:'tt_003', nick:'测试风险号', email:'tt003@gmail.com', status:'alive', regDate:daysAgo(30), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p2', currRegion:'美国-纽约', banDate:'', note:'演示：登录地域与注册地不一致', created:daysAgo(30), updated:daysAgo(0)},
-      {id:'a7', platform:'WhatsApp Business', name:'wa_chen', nick:'WhatsApp 商务', email:'wa@gmail.com', status:'alive', regDate:daysAgo(150), regRegion:'中国香港', regProxyId:'p4', deviceId:'d2', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', created:daysAgo(150), updated:daysAgo(4)},
-      {id:'a8', platform:'Gmail', name:'cheng@gmail.com', nick:'收件邮箱', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(300), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'', currRegion:'', banDate:'', note:'', created:daysAgo(300), updated:daysAgo(10)},
-      {id:'a9', platform:'微信', name:'wx_work_01', nick:'工作微信', email:'', status:'alive', regDate:daysAgo(80), regRegion:'中国', regProxyId:'', deviceId:'d5', proxyId:'', currRegion:'中国', banDate:'', note:'安卓工作机专用', created:daysAgo(80), updated:daysAgo(0)}
+      {id:'a1', platform:'TikTok', name:'tt_001', nick:'欧美美妆号', email:'tt001@gmail.com', status:'alive', regDate:daysAgo(90), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'每周发 3 条，先浏览 2 分钟再发', sourceType:'bought', sourceChannel:'https://账号商城-example.com', buyAccount:'tt001@gmail.com', buyPassword:'Demo@2026', buyPrice:'180', buyDuration:'永久', buyRecord:'卖家说明：账号为 2023 年老号，已过风控期。首次登录必须用美国住宅 IP，登录后 24 小时内完成换绑邮箱，换绑后原邮箱作废。原绑定手机号已解绑。出生日期 1996-04-12，密保问题答案：blue。若触发验证码用卖家提供的接码平台。', created:daysAgo(90), updated:daysAgo(0)},
+      {id:'a2', platform:'Facebook', name:'fb_002', nick:'老客户沟通号', email:'fb002@gmail.com', status:'alive', regDate:daysAgo(120), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d1', proxyId:'p1', currRegion:'美国-洛杉矶', banDate:'', note:'', sourceType:'bought', sourceChannel:'微信-阿强', buyAccount:'fb002@gmail.com', buyPassword:'Demo@2026', buyPrice:'150', buyDuration:'永久', buyRecord:'卖家说明：老号，权重高。禁止频繁切换登录地区，卖家承诺 30 天内封禁包换。', created:daysAgo(120), updated:daysAgo(1)},
+      {id:'a3', platform:'Facebook', name:'fb_003', nick:'备用号', email:'fb003@outlook.com', status:'banned', regDate:daysAgo(60), regRegion:'美国-纽约', regProxyId:'p2', deviceId:'d1', proxyId:'p2', currRegion:'美国-纽约', banDate:daysAgo(3), note:'发广告被限后封禁', sourceType:'bought', sourceChannel:'微信-阿强', buyAccount:'fb003@outlook.com', buyPassword:'Demo@2026', buyPrice:'95', buyDuration:'30 天', buyRecord:'卖家说明：月付号，到期需续费否则回收。禁止切换设备超过 2 台，否则触发风控。已封禁原因：发广告被限流。', created:daysAgo(60), updated:daysAgo(3)},
+      {id:'a4', platform:'TikTok', name:'tt_002', nick:'东南亚女装号', email:'tt002@gmail.com', status:'warming', regDate:daysAgo(10), regRegion:'泰国-曼谷', regProxyId:'p3', deviceId:'d3', proxyId:'p3', currRegion:'泰国-曼谷', banDate:'', note:'新号养号中', sourceType:'bought', sourceChannel:'https://账号商城-example.com', buyAccount:'tt002@gmail.com', buyPassword:'Demo@2026', buyPrice:'120', buyDuration:'1 年', buyRecord:'卖家说明：东南亚区账号，需全程泰国 IP。卖家提供初始邮箱和密码，换绑邮箱后保修 7 天。', created:daysAgo(10), updated:daysAgo(0)},
+      {id:'a5', platform:'LinkedIn', name:'li_cheng', nick:'B2B 主号', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(200), regRegion:'中国香港', regProxyId:'p4', deviceId:'d4', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', sourceType:'self', sourceChannel:'自己手机号注册', buyAccount:'', buyPassword:'', buyPrice:'', buyDuration:'永久', buyRecord:'', created:daysAgo(200), updated:daysAgo(2)},
+      {id:'a6', platform:'TikTok', name:'tt_003', nick:'测试风险号', email:'tt003@gmail.com', status:'alive', regDate:daysAgo(30), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'p2', currRegion:'美国-纽约', banDate:'', note:'演示：登录地域与注册地不一致', sourceType:'bought', sourceChannel:'https://账号商城-example.com', buyAccount:'tt003@gmail.com', buyPassword:'Demo@2026', buyPrice:'180', buyDuration:'永久', buyRecord:'卖家说明：与 tt_001 同批购买，换绑邮箱要求同上。演示用：此账号故意把登录代理换成了美东节点，所以会触发地域不一致预警。', created:daysAgo(30), updated:daysAgo(0)},
+      {id:'a7', platform:'WhatsApp Business', name:'wa_chen', nick:'WhatsApp 商务', email:'wa@gmail.com', status:'alive', regDate:daysAgo(150), regRegion:'中国香港', regProxyId:'p4', deviceId:'d2', proxyId:'p4', currRegion:'中国香港', banDate:'', note:'', sourceType:'self', sourceChannel:'自己手机号注册', buyAccount:'', buyPassword:'', buyPrice:'', buyDuration:'永久', buyRecord:'', created:daysAgo(150), updated:daysAgo(4)},
+      {id:'a8', platform:'Gmail', name:'cheng@gmail.com', nick:'收件邮箱', email:'cheng@gmail.com', status:'alive', regDate:daysAgo(300), regRegion:'美国-洛杉矶', regProxyId:'p1', deviceId:'d3', proxyId:'', currRegion:'', banDate:'', note:'', sourceType:'self', sourceChannel:'自己手机号注册', buyAccount:'', buyPassword:'', buyPrice:'', buyDuration:'永久', buyRecord:'', created:daysAgo(300), updated:daysAgo(10)},
+      {id:'a9', platform:'微信', name:'wx_work_01', nick:'工作微信', email:'', status:'alive', regDate:daysAgo(80), regRegion:'中国', regProxyId:'', deviceId:'d5', proxyId:'', currRegion:'中国', banDate:'', note:'安卓工作机专用', sourceType:'self', sourceChannel:'自己手机号注册', buyAccount:'', buyPassword:'', buyPrice:'', buyDuration:'永久', buyRecord:'', created:daysAgo(80), updated:daysAgo(0)}
     ]
   };
   saveDB(); refreshAll(); switchTab('overview'); toast('示例数据已载入（纯净度为演示值，请按实测修改）');
@@ -1625,7 +1715,7 @@ const App = {
   go, gotoAccounts, gotoDevices, gotoPlatform, gotoDeviceAccounts, openRisk,
   setDevType, openIpTest, openIpSite, copyIp, onProxyPick,
   openAccount, saveAccount, deleteAccount, markBanned,
-  openDevice, saveDevice, deleteDevice,
+  openDevice, saveDevice, deleteDevice, toggleDeviceUse,
   openProxy, saveProxy, deleteProxy, quickPurity,
   setAccQ, setAccFilter, resetAccFilters,
   exportData, importData, handleImport, seedDemo, clearAll,
